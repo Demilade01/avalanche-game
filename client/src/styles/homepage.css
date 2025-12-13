@@ -20,26 +20,37 @@
 
 /* Main Container */
 .app-container {
-  width: 100vw;
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background-color: #000;
+}
+
+/* Ensure homepage fills the viewport */
+.app-container:has(.homepage-container) {
   height: 100vh;
   overflow: hidden;
+  background-color: #000;
 }
 
 .homepage-container {
   width: 100%;
-  height: 100%;
+  min-height: 100vh;
+  height: 100vh;
   position: relative;
   font-family: 'Press Start 2P', cursive;
   overflow: hidden;
+  background: #000;
 }
 
 /* Background Image */
 .background-image {
-  position: absolute;
+  position: fixed;
   top: 0;
   left: 0;
-  width: 100%;
-  height: 100%;
+  width: 100vw;
+  height: 100vh;
   z-index: 1;
 }
 
@@ -442,9 +453,14 @@
 }
 
 .mobile .branding {
-  flex-direction: column;
-  gap: 10px;
+  flex-direction: row;
+  gap: 12px;
   align-items: center;
+  justify-content: space-between;
+  left: 12px;
+  right: 12px;
+  transform: none;
+  width: auto;
 }
 
 .solana-badge,
@@ -631,75 +647,618 @@
   100% { transform: scale(1.05); }
 }
 
-/* Mobile Responsive */
-@media (max-width: 768px) {
-  .split-container {
-    flex-direction: column;
-  }
-  
-  .side {
-    min-height: 50vh;
-  }
-  
-  .pixel-title {
-    font-size: 14px;
-  }
-  
+/* ========================================
+   MOBILE RESPONSIVE - TABLET
+   ======================================== */
+@media (max-width: 900px) {
   .side-title h2 {
-    font-size: 18px;
+    font-size: 40px;
   }
   
-  .intersection-symbol {
-    font-size: 24px;
+  .casino-title h2,
+  .church-title h2 {
+    font-size: 40px;
   }
   
   .enter-button {
+    font-size: 14px;
     padding: 12px 20px;
-    font-size: 10px;
-    min-width: 150px;
+    min-width: 180px;
   }
   
+  .button-icon {
+    font-size: 20px;
+  }
+}
+
+/* ========================================
+   MOBILE RESPONSIVE - PHONES
+   ======================================== */
+@media (max-width: 768px) {
+  .homepage-container {
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  
+  /* Background adjustments for mobile image */
+  .background-image {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+  
+  .background-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+  
+  /* Split container becomes vertical */
+  .split-container {
+    flex-direction: column;
+    min-height: 100vh;
+    padding-top: 70px;
+    padding-bottom: 60px; /* Space for fixed branding */
+  }
+  
+  /* Each side uses flexbox with proper spacing */
+  .side {
+    flex: 1;
+    min-height: calc(50vh - 65px); /* Account for header and branding */
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+  }
+  
+  .casino-side {
+    padding-top: 10px;
+    padding-bottom: 30px;
+  }
+  
+  .church-side {
+    padding-top: 10px;
+    padding-bottom: 50px; /* Extra space above fixed branding */
+  }
+  
+  /* Title at top */
+  .game-title {
+    top: 12px;
+    padding: 0 10px;
+  }
+  
+  .pixel-title {
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+  
+  /* Side titles - positioned at TOP of each section */
+  .side-title {
+    position: relative;
+    top: 0;
+    margin-bottom: 0;
+    margin-top: 0;
+    flex-shrink: 0;
+  }
+  
+  /* CHURCH title - push it up */
+  .church-title {
+    margin-top: 0;
+  }
+  
+  /* LARGER title sizes for mobile */
+  .side-title h2 {
+    font-size: 40px;
+    letter-spacing: 3px;
+  }
+  
+  .casino-title h2 {
+    font-size: 40px;
+  }
+  
+  .church-title h2 {
+    font-size: 40px;
+  }
+  
+  /* Hide center intersection on mobile */
+  .center-intersection {
+    display: none;
+  }
+  
+  /* Side content - takes remaining space */
+  .side-content {
+    margin-top: 10px;
+    margin-bottom: 10px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+  
+  .sol-tokens {
+    gap: 8px;
+  }
+  
+  .token {
+    font-size: 18px;
+  }
+  
+  .ledger {
+    font-size: 24px;
+  }
+  
+  /* Button containers - at bottom of content area */
   .button-container {
-    bottom: 80px;
+    position: relative;
+    bottom: auto;
+    margin-top: auto;
+    flex-shrink: 0;
   }
   
   .casino-button-container,
   .church-button-container {
-    left: 50%;
+    left: auto;
     right: auto;
-    transform: translateX(-50%);
+    transform: none;
   }
   
+  /* Buttons */
+  .enter-button {
+    padding: 14px 24px;
+    font-size: 11px;
+    min-width: 200px;
+    letter-spacing: 1px;
+  }
+  
+  .button-icon {
+    font-size: 18px;
+    margin-right: 8px;
+  }
+  
+  /* Tooltips - hide on mobile to save space */
+  .tooltip {
+    display: none;
+  }
+  
+  /* Branding - SPACE BETWEEN layout */
   .branding {
+    position: fixed;
     bottom: 10px;
-    flex-direction: column;
-    gap: 5px;
+    left: 12px;
+    right: 12px;
+    transform: none;
+    flex-direction: row !important;
+    gap: 10px;
+    z-index: 200;
+    width: auto;
+    justify-content: space-between !important;
+    align-items: center;
+    flex-wrap: nowrap;
   }
   
+  .solana-badge {
+    padding: 6px 10px;
+    flex-shrink: 0;
+  }
+  
+  .badge-text {
+    font-size: 6px;
+  }
+  
+  .solana-logo {
+    font-size: 8px;
+  }
+  
+  .branding .story-button {
+    font-size: 7px;
+    padding: 6px 10px;
+    flex-direction: row;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  
+  /* Audio control */
   .homepage-container .audio-control {
-    top: 10px;
-    left: 10px;
-    width: 40px;
-    height: 40px;
+    top: 12px;
+    left: 12px;
+    width: 38px;
+    height: 38px;
     font-size: 16px;
+  }
+  
+  /* Wallet control */
+  .wallet-control {
+    top: 12px;
+    right: 12px;
+  }
+  
+  /* Audio ready indicator */
+  .audio-ready-indicator {
+    font-size: 9px;
+    padding: 10px 15px;
+    width: 80%;
+    max-width: 280px;
+  }
+}
+
+/* ========================================
+   MOBILE RESPONSIVE - SMALL PHONES
+   ======================================== */
+@media (max-width: 480px) {
+  .homepage-container {
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+  }
+  
+  .split-container {
+    padding-top: 55px;
+    padding-bottom: 55px;
+  }
+  
+  .side {
+    padding: 10px 12px;
+    min-height: calc(50vh - 55px);
+  }
+  
+  .casino-side {
+    padding-top: 8px;
+    padding-bottom: 50px;
+  }
+  
+  .church-side {
+    padding-top: 8px;
+    padding-bottom: 15px; /* Space above fixed branding */
+  }
+  
+  /* Title */
+  .game-title {
+    top: 10px;
+  }
+  
+  .pixel-title {
+    font-size: 10px;
+  }
+  
+  /* Side titles - STILL BIG on small phones */
+  .side-title h2 {
+    font-size: 34px;
+    letter-spacing: 2px;
+  }
+  
+  .casino-title h2,
+  .church-title h2 {
+    font-size: 34px;
+  }
+  
+  /* CHURCH title */
+  .church-title {
+    margin-top: 0;
+  }
+  
+  /* Avatars */
+  .avatar-container {
+    margin-bottom: 8px;
+  }
+  
+  .sol-tokens {
+    gap: 6px;
+  }
+  
+  .token {
+    font-size: 14px;
+  }
+  
+  .ledger {
+    font-size: 20px;
+  }
+  
+  /* Buttons */
+  .enter-button {
+    padding: 12px 18px;
+    font-size: 10px;
+    min-width: 180px;
+  }
+  
+  .button-icon {
+    font-size: 16px;
+    margin-right: 6px;
+  }
+  
+  /* Tooltips - hidden on mobile */
+  .tooltip {
+    display: none;
+  }
+  
+  /* Branding - SPACE BETWEEN */
+  .branding {
+    bottom: 8px;
+    left: 10px;
+    right: 10px;
+    gap: 8px;
+    flex-direction: row !important;
+    flex-wrap: nowrap;
+    justify-content: space-between !important;
+  }
+  
+  .solana-badge {
+    padding: 5px 8px;
+  }
+  
+  .badge-text {
+    font-size: 5px;
+  }
+  
+  .solana-logo {
+    font-size: 7px;
   }
   
   .branding .story-button {
     font-size: 6px;
-    padding: 6px 8px;
+    padding: 5px 8px;
   }
   
+  /* Audio control */
+  .homepage-container .audio-control {
+    top: 10px;
+    left: 10px;
+    width: 34px;
+    height: 34px;
+    font-size: 14px;
+  }
+  
+  /* Wallet control */
   .wallet-control {
     top: 10px;
     right: 10px;
   }
   
+  .audio-ready-indicator {
+    font-size: 8px;
+    padding: 8px 12px;
+  }
+}
+
+/* ========================================
+   MOBILE RESPONSIVE - VERY SMALL PHONES
+   ======================================== */
+@media (max-width: 360px) {
+  .split-container {
+    padding-top: 50px;
+    padding-bottom: 50px;
+  }
+  
+  .side {
+    padding: 8px 10px;
+    min-height: calc(50vh - 50px);
+  }
+  
+  .casino-side {
+    padding-top: 5px;
+    padding-bottom: 12px;
+  }
+  
+  .church-side {
+    padding-top: 5px;
+    padding-bottom: 55px; /* Space above fixed branding */
+  }
+  
+  /* CHURCH title */
+  .church-title {
+    margin-top: 0;
+  }
+  
+  .pixel-title {
+    font-size: 9px;
+  }
+  
+  /* Keep titles visible even on tiny phones */
+  .side-title h2,
+  .casino-title h2,
+  .church-title h2 {
+    font-size: 28px;
+    letter-spacing: 2px;
+  }
+  
+  .enter-button {
+    padding: 10px 14px;
+    font-size: 9px;
+    min-width: 160px;
+  }
+  
+  .button-icon {
+    font-size: 14px;
+    margin-right: 5px;
+  }
+  
+  /* Tooltips hidden */
+  .tooltip {
+    display: none;
+  }
+  
+  .homepage-container .audio-control {
+    width: 30px;
+    height: 30px;
+    font-size: 12px;
+  }
+  
+  .token {
+    font-size: 12px;
+  }
+  
+  .ledger {
+    font-size: 16px;
+  }
+  
+  /* Branding - SPACE BETWEEN on tiny phones */
+  .branding {
+    gap: 6px;
+    left: 8px;
+    right: 8px;
+    bottom: 6px;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+  }
+  
+  .solana-badge {
+    padding: 4px 6px;
+  }
+  
+  .badge-text {
+    font-size: 4px;
+  }
+  
+  .solana-logo {
+    font-size: 6px;
+  }
+  
+  .branding .story-button {
+    font-size: 5px;
+    padding: 4px 6px;
+  }
+}
+
+/* ========================================
+   LANDSCAPE MOBILE
+   ======================================== */
+@media (max-width: 900px) and (orientation: landscape) {
+  .homepage-container {
+    min-height: 100vh;
+    overflow-y: auto;
+  }
+  
+  .split-container {
+    flex-direction: row;
+    min-height: 100vh;
+    padding-top: 60px;
+    padding-bottom: 50px;
+  }
+  
+  .side {
+    flex: 1;
+    min-height: auto;
+    padding: 10px;
+  }
+  
+  .side-title {
+    margin-bottom: 10px;
+  }
+  
+  .side-title h2,
+  .casino-title h2,
+  .church-title h2 {
+    font-size: 20px;
+  }
+  
   .side-content {
-    margin-top: 60px;
+    margin-top: 5px;
+    margin-bottom: 10px;
+  }
+  
+  .button-container {
+    margin-top: 10px;
+  }
+  
+  .enter-button {
+    padding: 10px 16px;
+    font-size: 9px;
+    min-width: 140px;
+  }
+  
+  .button-icon {
+    font-size: 14px;
+  }
+  
+  .tooltip {
+    display: none;
+  }
+  
+  .branding {
+    bottom: 5px;
   }
   
   .center-intersection {
-    display: none;
+    display: flex;
+    top: 50%;
+  }
+  
+  .intersection-symbol {
+    font-size: 18px;
+  }
+}
+
+/* ========================================
+   TOUCH DEVICE OPTIMIZATIONS
+   ======================================== */
+@media (hover: none) and (pointer: coarse) {
+  .side.hovered {
+    transform: none;
+  }
+  
+  .enter-button:hover {
+    transform: none;
+  }
+  
+  .enter-button:active {
+    transform: scale(0.98);
+    opacity: 0.9;
+  }
+  
+  .casino-button:active {
+    box-shadow: 
+      0 0 0 2px #000,
+      inset 0 0 0 1px rgba(255, 255, 255, 0.2),
+      0 2px 0 #4b0082,
+      0 0 20px #ff00ff;
+  }
+  
+  .church-button:active {
+    box-shadow: 
+      0 0 0 2px #000,
+      inset 0 0 0 1px rgba(255, 255, 255, 0.2),
+      0 2px 0 #1a0f3a,
+      0 0 20px #ff00ff;
+  }
+  
+  .homepage-container .audio-control:active {
+    transform: scale(0.95);
+  }
+  
+  .branding .story-button:active {
+    transform: scale(0.95);
+  }
+}
+
+/* ========================================
+   SAFE AREA INSETS (Notch devices)
+   ======================================== */
+@supports (padding: max(0px)) {
+  .homepage-container {
+    padding-left: max(0px, env(safe-area-inset-left));
+    padding-right: max(0px, env(safe-area-inset-right));
+  }
+  
+  .branding {
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  
+  @media (max-width: 480px) {
+    .branding {
+      bottom: max(8px, env(safe-area-inset-bottom));
+    }
+  }
+}
+
+/* ========================================
+   HIGH DPI / RETINA DISPLAYS
+   ======================================== */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  .background-image img {
+    image-rendering: -webkit-optimize-contrast;
   }
 }
 

@@ -1,7 +1,9 @@
+pub mod admin;
 pub mod casino;
-pub mod quest;
+pub mod church;
 pub mod liquidity;
 
+pub use admin::*;
 pub use casino::*;
-pub use quest::*;
 pub use liquidity::*;
+

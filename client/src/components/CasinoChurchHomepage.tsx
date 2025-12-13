@@ -127,9 +127,12 @@ const CasinoChurchHomepage: React.FC = () => {
       onClick={handleFirstInteraction}
       onTouchStart={handleFirstInteraction}
     >
-      {/* Background Image */}
+      {/* Background Image - Different for mobile */}
       <div className="background-image">
-        <img src="/scenes/home_scene.png" alt="Casino & Church Scene" />
+        <img 
+          src={isMobile ? "/scenes/homepage-mobile.webp" : "/scenes/home_scene.png"} 
+          alt="Casino & Church Scene" 
+        />
       </div>
 
       {/* Game Title */}
@@ -256,7 +259,7 @@ const CasinoChurchHomepage: React.FC = () => {
           onClick={() => setShowStoryModal(true)}
           title="Read the Game Story"
         >
-          <span className="">READ BACKSTORY</span>
+          <span className="">BACKSTORY</span>
           <span className="">📖</span>
         </button>
       </div>

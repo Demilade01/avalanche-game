@@ -60,7 +60,7 @@ app.use((req, res, next) => {
 
   // ALWAYS serve the app on port 3000
   // this serves both the API and the client
-  const port = process.env.PORT || 3000;
+  const port = process.env.PORT || 3001;
   server.listen(Number(port), () => {
     log(`serving on port ${port}`);
   });

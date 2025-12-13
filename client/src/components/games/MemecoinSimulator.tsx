@@ -415,9 +415,8 @@ const MemecoinSimulator: React.FC = () => {
 
       {/* Header */}
       <div className="memecoin-header">
-        <button className="back-button" onClick={handleBackToCasino}>
-          <span className="back-icon">←</span>
-          <span className="back-text">Back to Casino</span>
+        <button className="back-btn" onClick={handleBackToCasino}>
+          ←
         </button>
         <h1 className="game-title">🚀 Memecoin Simulator</h1>
       </div>

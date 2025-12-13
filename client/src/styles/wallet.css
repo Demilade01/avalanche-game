@@ -105,6 +105,9 @@
   color: #ffd700 !important;
   text-shadow: 0 0 5px #ffd700 !important;
   display: inline-block !important;
+  font-size: 12px !important;
+  font-weight: bold !important;
+  letter-spacing: 1px !important;
 }
 
 .wallet-address {
@@ -256,7 +259,7 @@
   }
 }
 
-/* Mobile Responsive */
+/* Mobile Responsive - Tablets */
 @media (max-width: 768px) {
   .wallet-modal {
     padding: 20px;
@@ -276,17 +279,26 @@
   }
   
   .wallet-modal-connect-button {
-    font-size: 10px;
-    padding: 10px 15px;
+    font-size: 10px !important;
+    padding: 10px 15px !important;
   }
   
+  /* CONNECT button - larger and bolder */
   .wallet-connect-button {
-    font-size: 8px;
-    padding: 8px 12px;
+    font-size: 10px !important;
+    padding: 10px 16px !important;
+    font-weight: bold !important;
   }
   
+  .connect-text {
+    font-size: 11px !important;
+    font-weight: bold !important;
+    letter-spacing: 1px !important;
+  }
+  
+  /* Wallet address after connection - can be smaller */
   .wallet-address {
-    font-size: 8px;
+    font-size: 7px !important;
   }
   
   .wallet-profile-container {
@@ -300,6 +312,126 @@
   
   .profile-avatar-fallback {
     font-size: 8px !important;
+  }
+}
+
+/* Mobile Responsive - Small Phones */
+@media (max-width: 480px) {
+  .wallet-modal {
+    padding: 16px;
+    max-width: calc(100vw - 32px);
+    margin: 0 16px;
+  }
+  
+  .wallet-modal-title {
+    font-size: 12px;
+  }
+  
+  .wallet-modal-message {
+    font-size: 9px;
+  }
+  
+  .wallet-modal-subtitle {
+    font-size: 6px;
+  }
+  
+  .wallet-modal-icon {
+    font-size: 36px;
+  }
+  
+  .wallet-modal-connect-button {
+    font-size: 9px !important;
+    padding: 8px 12px !important;
+    width: 100%;
+  }
+  
+  /* CONNECT button - still visible and bold on small phones */
+  .wallet-connect-button {
+    font-size: 9px !important;
+    padding: 8px 12px !important;
+    clip-path: polygon(10% 0%, 100% 0%, 90% 100%, 0% 100%) !important;
+    font-weight: bold !important;
+  }
+  
+  .wallet-connect-button::before {
+    clip-path: polygon(10% 0%, 100% 0%, 90% 100%, 0% 100%) !important;
+  }
+  
+  /* Wallet address - smaller after connection */
+  .wallet-address {
+    font-size: 6px !important;
+  }
+  
+  /* CONNECT text - bolder */
+  .connect-text {
+    font-size: 9px !important;
+    font-weight: bold !important;
+    letter-spacing: 0.5px !important;
+  }
+  
+  .wallet-profile-container {
+    gap: 6px;
+  }
+  
+  .profile-avatar {
+    width: 24px !important;
+    height: 24px !important;
+  }
+  
+  .profile-avatar-fallback {
+    font-size: 7px !important;
+  }
+}
+
+/* Very Small Phones */
+@media (max-width: 360px) {
+  .wallet-modal {
+    padding: 14px;
+  }
+  
+  .wallet-modal-title {
+    font-size: 10px;
+  }
+  
+  .wallet-modal-message {
+    font-size: 8px;
+  }
+  
+  .wallet-connect-button {
+    font-size: 6px !important;
+    padding: 5px 8px !important;
+  }
+  
+  .wallet-address {
+    font-size: 6px !important;
+  }
+  
+  .connect-text {
+    font-size: 6px !important;
+  }
+  
+  .profile-avatar {
+    width: 22px !important;
+    height: 22px !important;
+  }
+}
+
+/* Touch device optimizations */
+@media (hover: none) and (pointer: coarse) {
+  .wallet-connect-button:hover {
+    transform: none !important;
+  }
+  
+  .wallet-connect-button:active {
+    transform: scale(0.95) !important;
+  }
+  
+  .profile-avatar-button:hover {
+    transform: none;
+  }
+  
+  .profile-avatar-button:active {
+    transform: scale(0.95);
   }
 }
 

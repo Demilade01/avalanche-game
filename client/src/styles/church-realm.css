@@ -1,50 +1,138 @@
-/* Import pixel font */
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+/* ═══════════════════════════════════════════════════════════════════════════
+   THE CHURCH REALM - Sacred Design System
+   ═══════════════════════════════════════════════════════════════════════════ */
 
-/* Transition Screen */
-.transition-screen {
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400&family=Press+Start+2P&display=swap');
+
+:root {
+  /* Primary Gold Spectrum */
+  --church-gold: #ffd700;
+  --church-gold-light: #ffe566;
+  --church-gold-dark: #b8860b;
+  --church-gold-glow: rgba(255, 215, 0, 0.4);
+  
+  /* Sacred Parchment */
+  --church-cream: #f5f0e1;
+  --church-parchment: #e8dcc4;
+  --church-aged: #d4c5a9;
+  --church-paper-dark: #c9b896;
+  
+  /* Ink & Shadow */
+  --church-ink: #2c1810;
+  --church-brown: #5d4037;
+  --church-shadow: rgba(44, 24, 16, 0.85);
+  --church-deep: #1a0f0a;
+  
+  /* Stained Glass Accents */
+  --church-stained-cyan: #4dd0e1;
+  --church-stained-orange: #ff9800;
+  --church-stained-purple: #7e57c2;
+  --church-stained-green: #66bb6a;
+  --church-stained-red: #ef5350;
+  
+  /* Candlelight */
+  --church-candle: #ffab40;
+  --church-flame: #ff7043;
+  --church-warm: rgba(255, 171, 64, 0.15);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   TRANSITION SCREEN
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.church-transition-screen {
+  position: fixed;
+  inset: 0;
   width: 100vw;
   height: 100vh;
-  background: #000;
+  background: var(--church-deep);
   display: flex;
   align-items: center;
   justify-content: center;
-  position: fixed;
-  top: 0;
-  left: 0;
   z-index: 9999;
-  animation: fadeOut 2s ease-in-out forwards;
-}
-
-.transition-text {
-  font-family: 'Press Start 2P', cursive;
-  font-size: clamp(16px, 3vw, 24px);
-  color: #ffd700;
-  text-shadow: 
-    0 0 10px #ffd700,
-    0 0 20px #ffd700,
-    0 0 30px #ffd700;
-  animation: textGlow 1s ease-in-out infinite alternate;
-}
-
-/* Main Container */
-.church-realm-container {
-  width: 100vw;
-  height: 100vh;
-  position: relative;
-  font-family: 'Press Start 2P', cursive;
   overflow: hidden;
-  background: #000;
 }
 
-/* Background */
-.church-background {
+.church-transition-screen::before {
+  content: '';
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  inset: 0;
+  background: 
+    radial-gradient(circle at 50% 30%, rgba(255, 215, 0, 0.2) 0%, transparent 50%),
+    radial-gradient(circle at 30% 70%, rgba(255, 171, 64, 0.15) 0%, transparent 40%),
+    radial-gradient(circle at 70% 70%, rgba(255, 171, 64, 0.15) 0%, transparent 40%);
+  animation: divineLight 3s ease-in-out infinite;
+}
+
+.church-transition-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
   z-index: 1;
+}
+
+.church-cross-animation {
+  font-size: 48px;
+  color: var(--church-gold);
+  text-shadow: 0 0 30px var(--church-gold), 0 0 60px var(--church-gold);
+  animation: crossGlow 2s ease-in-out infinite;
+}
+
+@keyframes crossGlow {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.1); opacity: 0.8; }
+}
+
+.church-transition-text {
+  font-family: 'Crimson Text', Georgia, serif;
+  font-size: clamp(18px, 3vw, 24px);
+  font-weight: 600;
+  color: var(--church-gold);
+  text-transform: none;
+  letter-spacing: 0.05em;
+  text-shadow: 0 0 20px var(--church-gold);
+  animation: textFade 2s ease-in-out infinite;
+}
+
+@keyframes textFade {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+@keyframes divineLight {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MAIN CONTAINER
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.church-realm-container {
+  position: relative;
+  width: 100vw;
+  min-height: 100vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  font-family: 'Crimson Text', Georgia, serif;
+  color: var(--church-cream);
+  background: var(--church-deep);
+}
+
+.church-realm-container.mobile {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   BACKGROUND - No blur, let the art breathe
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.church-background {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
 }
 
 .church-background img {
@@ -52,478 +140,1075 @@
   height: 100%;
   object-fit: cover;
   object-position: center;
-  filter: blur(1px);
+  /* NO BLUR - let the beautiful pixel art shine */
 }
 
-/* Progress Bar */
-.faith-progress-container {
+/* Warm vignette overlay */
+.church-vignette {
   position: absolute;
-  top: 20px;
+  inset: 0;
+  background: 
+    radial-gradient(ellipse at 50% 50%, transparent 30%, rgba(26, 15, 10, 0.7) 100%);
+  pointer-events: none;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   LIGHT RAYS - Divine light from stained glass
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.light-rays-container {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.light-ray {
+  position: absolute;
+  top: 0;
+  width: 150px;
+  height: 100%;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 215, 0, 0.15) 0%,
+    rgba(255, 215, 0, 0.08) 30%,
+    rgba(255, 171, 64, 0.03) 60%,
+    transparent 100%
+  );
+  transform-origin: top center;
+  animation: rayFloat 8s ease-in-out infinite;
+}
+
+.light-ray:nth-child(1) {
+  left: 15%;
+  transform: rotate(-8deg);
+  animation-delay: 0s;
+}
+
+.light-ray:nth-child(2) {
   left: 50%;
-  transform: translateX(-50%);
-  z-index: 100;
+  transform: translateX(-50%) rotate(0deg);
+  width: 200px;
+  animation-delay: -2s;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 215, 0, 0.2) 0%,
+    rgba(255, 215, 0, 0.1) 30%,
+    rgba(255, 171, 64, 0.05) 60%,
+    transparent 100%
+  );
+}
+
+.light-ray:nth-child(3) {
+  right: 15%;
+  left: auto;
+  transform: rotate(8deg);
+  animation-delay: -4s;
+}
+
+@keyframes rayFloat {
+  0%, 100% { 
+    opacity: 0.6; 
+    filter: blur(20px);
+  }
+  50% { 
+    opacity: 1; 
+    filter: blur(25px);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   SACRED PARTICLES - Dust motes & candle sparks
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.particles-container {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.sacred-particle {
+  position: absolute;
+  border-radius: 50%;
+  animation: particleRise linear infinite;
+  opacity: 0;
+}
+
+/* Dust motes - larger, slower, subtle */
+.sacred-particle.dust {
+  width: 4px;
+  height: 4px;
+  background: rgba(255, 240, 200, 0.6);
+  box-shadow: 0 0 6px rgba(255, 240, 200, 0.4);
+}
+
+/* Candle sparks - smaller, faster, golden */
+.sacred-particle.spark {
+  width: 2px;
+  height: 2px;
+  background: var(--church-gold);
+  box-shadow: 0 0 8px var(--church-gold);
+}
+
+@keyframes particleRise {
+  0% {
+    transform: translateY(100vh) translateX(0) scale(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.8;
+    transform: translateY(90vh) translateX(10px) scale(1);
+  }
+  50% {
+    transform: translateY(50vh) translateX(-10px) scale(1);
+  }
+  90% {
+    opacity: 0.8;
+    transform: translateY(10vh) translateX(15px) scale(1);
+  }
+  100% {
+    transform: translateY(-5vh) translateX(0) scale(0);
+    opacity: 0;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MAIN SHELL
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.church-shell {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding: 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   TOP BAR
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.church-topbar {
   display: flex;
   align-items: center;
-  gap: 15px;
-  background: rgba(0, 0, 0, 0.8);
-  padding: 10px 20px;
-  border: 2px solid #ffd700;
-  border-radius: 8px;
-  box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 20px;
+  background: rgba(26, 15, 10, 0.85);
+  border: 1px solid rgba(255, 215, 0, 0.3);
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
 }
 
-.faith-progress-bar {
-  position: relative;
-  width: 300px;
-  height: 40px;
-  background: rgba(0, 0, 0, 0.9);
-  border: 2px solid #ffd700;
-  border-radius: 6px;
-  overflow: hidden;
-  box-shadow: 
-    0 0 10px #ffd700,
-    inset 0 0 10px rgba(255, 215, 0, 0.3);
-}
-
-.faith-progress-fill {
-  height: 100%;
-  background: linear-gradient(90deg, #ffd700, #ffed4e, #ffd700);
-  transition: width 0.5s ease;
-  position: relative;
-  animation: progressGlow 2s ease-in-out infinite alternate;
-}
-
-.faith-progress-text {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  color: #000;
-  font-size: 12px;
-  font-weight: bold;
-  text-shadow: 1px 1px 0px #fff;
-  z-index: 2;
-}
-
-.faith-value {
-  color: #ffd700;
-  font-size: 14px;
-  font-weight: bold;
-  text-shadow: 0 0 10px #ffd700;
-  min-width: 50px;
-  text-align: center;
-}
-
-.church-balance {
-  color: #ffd700;
-  font-size: 14px;
-  font-weight: bold;
-  text-shadow: 0 0 10px #ffd700;
-  min-width: 60px;
-  text-align: center;
-  background: rgba(0, 0, 0, 0.8);
-  padding: 5px 10px;
-  border: 1px solid #ffd700;
-  border-radius: 4px;
-}
-
-.casino-balance {
-  color: #ff1493;
-  font-size: 14px;
-  font-weight: bold;
-  text-shadow: 0 0 10px #ff1493;
-  min-width: 60px;
-  text-align: center;
-  background: rgba(0, 0, 0, 0.8);
-  padding: 5px 10px;
-  border: 1px solid #ff1493;
-  border-radius: 4px;
-}
-
-/* Back Button */
-.back-button {
-  position: absolute;
-  top: 20px;
-  left: 20px;
-  z-index: 100;
-  background: rgba(0, 0, 0, 0.8);
-  border: 2px solid #ffd700;
-  border-radius: 0;
-  padding: 10px 15px;
-  color: #ffd700;
-  font-family: 'Press Start 2P', cursive;
-  font-size: 10px;
-  cursor: pointer;
-  transition: all 0.3s ease;
+.church-back-button {
   display: flex;
   align-items: center;
   gap: 8px;
-  box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
-}
-
-.back-button:hover {
-  background: rgba(255, 215, 0, 0.2);
-  box-shadow: 0 0 20px #ffd700;
-  transform: translateY(-2px);
-}
-
-.back-icon {
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--church-gold-dark);
+  background: rgba(255, 215, 0, 0.1);
+  color: var(--church-gold);
+  font-family: 'Crimson Text', Georgia, serif;
   font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
 }
 
-.back-text {
-  font-weight: bold;
+.church-back-button:hover {
+  background: rgba(255, 215, 0, 0.2);
+  box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+  transform: translateX(-4px);
 }
 
-/* Main Content */
-.church-content {
+.church-back-icon {
+  font-size: 18px;
+  transition: transform 0.3s ease;
+}
+
+.church-back-button:hover .church-back-icon {
+  transform: translateX(-4px);
+}
+
+.church-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.church-title-icon {
+  font-size: 24px;
+  animation: crossPulse 3s ease-in-out infinite;
+}
+
+@keyframes crossPulse {
+  0%, 100% { transform: scale(1); text-shadow: 0 0 10px var(--church-gold); }
+  50% { transform: scale(1.1); text-shadow: 0 0 20px var(--church-gold), 0 0 40px var(--church-gold); }
+}
+
+.church-title-text {
+  font-family: 'Cinzel', 'Crimson Text', Georgia, serif;
+  font-size: clamp(14px, 2.5vw, 20px);
+  font-weight: 700;
+  color: var(--church-gold);
+  letter-spacing: 0.15em;
+  text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+  text-transform: uppercase;
+}
+
+.church-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.church-audio-toggle {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 215, 0, 0.3);
+  background: rgba(255, 215, 0, 0.1);
+  color: var(--church-gold);
+  font-size: 18px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.church-audio-toggle:hover {
+  background: rgba(255, 215, 0, 0.2);
+  box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   HOLY CHALICE - FAITH METER
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.faith-chalice-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: rgba(26, 15, 10, 0.8);
+  border: 1px solid rgba(255, 215, 0, 0.3);
+  border-radius: 12px;
+}
+
+.faith-chalice {
   position: relative;
-  z-index: 50;
+  width: 50px;
+  height: 60px;
+}
+
+.chalice-svg {
   width: 100%;
   height: 100%;
+}
+
+.chalice-outline {
+  fill: none;
+  stroke: var(--church-gold);
+  stroke-width: 2;
+  filter: drop-shadow(0 0 5px rgba(255, 215, 0, 0.5));
+}
+
+.chalice-fill {
+  fill: url(#chaliceGradient);
+  transition: clip-path 0.5s ease;
+}
+
+.chalice-glow {
+  position: absolute;
+  inset: -10px;
+  background: radial-gradient(circle, rgba(255, 215, 0, 0.3) 0%, transparent 70%);
+  border-radius: 50%;
+  animation: chaliceGlow 2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes chaliceGlow {
+  0%, 100% { opacity: 0.5; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(1.1); }
+}
+
+.faith-label {
+  font-family: 'Cinzel', 'Crimson Text', Georgia, serif;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--church-gold);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.faith-value {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 10px;
+  color: var(--church-gold-light);
+  text-shadow: 0 0 10px var(--church-gold);
+}
+
+/* High faith state */
+.faith-chalice-container.high-faith .chalice-glow {
+  animation: chaliceGlowHigh 1.5s ease-in-out infinite;
+}
+
+@keyframes chaliceGlowHigh {
+  0%, 100% { opacity: 0.6; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MAIN CONTENT AREA
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.church-main-content {
+  flex: 1;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 80px 50px 50px;
+  padding: 40px 20px;
+  gap: 30px;
 }
 
-/* Desktop Layout */
-.desktop .church-content {
+/* Desktop: Side by side layout */
+.desktop .church-main-content {
   flex-direction: row;
-  gap: 120px;
-  align-items: center;
+  gap: 60px;
+  padding: 40px;
 }
 
-/* Mobile Layout */
-.mobile .church-content {
-  flex-direction: column;
-  gap: 50px;
-  padding: 100px 20px 50px;
-  align-items: center;
-}
+/* ═══════════════════════════════════════════════════════════════════════════
+   PRIEST SECTION
+   ═══════════════════════════════════════════════════════════════════════════ */
 
-/* Priest Container */
-.priest-container {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.priest-image {
-  position: relative;
-  z-index: 2;
-}
-
-.priest-image img {
-  width: 350px;
-  height: 350px;
-  object-fit: contain;
-  image-rendering: pixelated;
-  filter: drop-shadow(0 0 30px rgba(255, 215, 0, 0.8));
-  animation: priestFloat 3s ease-in-out infinite;
-}
-
-.priest-glow {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 400px;
-  height: 400px;
-  background: radial-gradient(circle, rgba(255, 215, 0, 0.3), transparent);
-  border-radius: 50%;
-  animation: glowPulse 2s ease-in-out infinite;
-  z-index: 1;
-}
-
-/* Activities Container */
-.activities-container {
+.priest-section {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 20px;
-  background: rgba(0, 0, 0, 0.7);
-  padding: 30px;
-  border: 3px solid #ffd700;
-  border-radius: 10px;
-  box-shadow: 
-    0 0 20px rgba(255, 215, 0, 0.5),
-    inset 0 0 20px rgba(255, 215, 0, 0.1);
+  max-width: 300px;
 }
 
-.activities-title {
-  color: #ffd700;
-  font-size: clamp(18px, 3vw, 28px);
-  text-align: center;
-  text-shadow: 
-    2px 2px 0px #000,
-    0 0 10px #ffd700,
-    0 0 20px #ffd700;
-  animation: titleGlow 3s ease-in-out infinite alternate;
-  margin: 0 0 20px 0;
-  font-weight: bold;
-}
-
-/* Activities Grid */
-.activities-grid {
-  display: grid;
-  gap: 15px;
-  width: 100%;
-}
-
-.desktop .activities-grid {
-  grid-template-columns: 1fr;
-  grid-template-rows: repeat(4, auto);
-  max-width: 400px;
-}
-
-.mobile .activities-grid {
-  grid-template-columns: 1fr;
-  grid-template-rows: repeat(4, auto);
-  width: 100%;
-  max-width: 350px;
-}
-
-/* Activity Buttons */
-.activity-button {
-  background: rgba(0, 0, 0, 0.9);
-  border: 3px solid #ffd700;
-  border-radius: 8px;
-  padding: 15px 20px;
-  color: #fff;
-  font-family: 'Press Start 2P', cursive;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 15px;
-  width: 100%;
-  min-height: 60px;
-  box-shadow: 
-    0 0 15px rgba(255, 215, 0, 0.5),
-    inset 0 0 10px rgba(255, 215, 0, 0.1);
+.priest-avatar-container {
   position: relative;
-  overflow: hidden;
 }
 
-.activity-button::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.3), transparent);
-  transition: left 0.5s ease;
-}
-
-.activity-button:hover::before {
-  left: 100%;
-}
-
-.activity-button:hover {
-  background: rgba(255, 215, 0, 0.2);
-  border-color: #ffed4e;
-  box-shadow: 
-    0 0 20px #ffd700,
-    inset 0 0 20px rgba(255, 215, 0, 0.3);
-  transform: translateY(-3px) scale(1.02);
-}
-
-.activity-emoji {
-  font-size: 28px;
-  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
-  min-width: 40px;
-  text-align: center;
-}
-
-.activity-name {
-  font-size: 14px;
-  font-weight: bold;
-  color: #ffd700;
-  text-shadow: 1px 1px 0px #000;
-  flex: 1;
-  text-align: left;
-}
-
-.activity-description {
-  font-size: 10px;
-  color: #ccc;
-  text-align: left;
-  line-height: 1.4;
-  flex: 1;
-}
-
-/* Audio Control */
-.church-realm-container .audio-control {
-  position: absolute;
-  top: 20px;
-  right: 20px;
-  z-index: 100;
-  background: rgba(0, 0, 0, 0.8);
-  border: 2px solid #ffd700;
-  border-radius: 50%;
-  width: 50px;
-  height: 50px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  color: #ffd700;
-}
-
-.church-realm-container .audio-control:hover {
-  background: rgba(255, 215, 0, 0.2);
-  transform: scale(1.1);
-  box-shadow: 0 0 15px #ffd700;
-}
-
-/* Animations */
-@keyframes fadeOut {
-  0% { opacity: 1; }
-  80% { opacity: 1; }
-  100% { opacity: 0; visibility: hidden; }
-}
-
-@keyframes textGlow {
-  from { text-shadow: 0 0 10px #ffd700, 0 0 20px #ffd700, 0 0 30px #ffd700; }
-  to { text-shadow: 0 0 15px #ffd700, 0 0 25px #ffd700, 0 0 35px #ffd700; }
-}
-
-@keyframes progressGlow {
-  from { box-shadow: inset 0 0 10px rgba(255, 215, 0, 0.5); }
-  to { box-shadow: inset 0 0 20px rgba(255, 215, 0, 0.8); }
+.priest-avatar {
+  width: 200px;
+  height: 200px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.5));
+  animation: priestFloat 4s ease-in-out infinite;
 }
 
 @keyframes priestFloat {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
 }
 
-@keyframes glowPulse {
-  0%, 100% { opacity: 0.3; transform: translate(-50%, -50%) scale(1); }
-  50% { opacity: 0.6; transform: translate(-50%, -50%) scale(1.1); }
+.priest-halo {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80px;
+  height: 40px;
+  background: radial-gradient(ellipse, rgba(255, 215, 0, 0.4) 0%, transparent 70%);
+  border-radius: 50%;
+  animation: haloGlow 3s ease-in-out infinite;
 }
 
-@keyframes titleGlow {
-  from { text-shadow: 2px 2px 0px #000, 0 0 10px #ffd700, 0 0 20px #ffd700; }
-  to { text-shadow: 2px 2px 0px #000, 0 0 15px #ffd700, 0 0 25px #ffd700; }
+@keyframes haloGlow {
+  0%, 100% { opacity: 0.6; transform: translateX(-50%) scale(1); }
+  50% { opacity: 1; transform: translateX(-50%) scale(1.1); }
 }
 
-/* Desktop Only Elements */
-.desktop-only {
-  display: inline;
+.priest-blessing {
+  text-align: center;
+  padding: 16px 20px;
+  background: linear-gradient(135deg, var(--church-parchment) 0%, var(--church-cream) 100%);
+  border: 2px solid var(--church-gold);
+  border-radius: 8px;
+  box-shadow: 
+    0 0 20px rgba(255, 215, 0, 0.2),
+    inset 0 0 20px rgba(255, 215, 0, 0.05);
+  max-width: 280px;
 }
 
-/* Mobile Responsive */
+.priest-blessing-text {
+  font-family: 'Crimson Text', Georgia, serif;
+  font-size: 16px;
+  font-style: italic;
+  color: var(--church-ink);
+  line-height: 1.6;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   SCRIPTURE SECTION (FlipBook Area)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.scripture-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.scripture-header {
+  text-align: center;
+}
+
+.scripture-title {
+  font-family: 'Cinzel', 'Crimson Text', Georgia, serif;
+  font-size: clamp(18px, 3vw, 28px);
+  font-weight: 700;
+  color: var(--church-gold);
+  text-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+  margin-bottom: 8px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.scripture-subtitle {
+  font-family: 'Crimson Text', Georgia, serif;
+  font-size: 16px;
+  color: var(--church-cream);
+  opacity: 0.8;
+  margin-bottom: 16px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   CHAPTERS DROPDOWN
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.chapters-dropdown {
+  position: relative;
+  display: inline-block;
+  z-index: 100;
+}
+
+.chapters-dropdown-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  background: linear-gradient(135deg, var(--church-deep) 0%, rgba(26, 15, 10, 0.95) 100%);
+  border: 2px solid var(--church-gold-dark);
+  border-radius: 8px;
+  color: var(--church-gold);
+  font-family: 'Crimson Text', Georgia, serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+.chapters-dropdown-trigger:hover {
+  border-color: var(--church-gold);
+  box-shadow: 0 4px 20px rgba(255, 215, 0, 0.2);
+}
+
+.chapters-dropdown-trigger .chapter-icon {
+  font-size: 16px;
+}
+
+.chapters-dropdown-trigger .chapter-name {
+  min-width: 80px;
+  text-align: left;
+}
+
+.chapters-dropdown-trigger .chapter-arrow {
+  font-size: 10px;
+  transition: transform 0.3s ease;
+  color: var(--church-gold-dark);
+}
+
+.chapters-dropdown-trigger .chapter-arrow.open {
+  transform: rotate(180deg);
+}
+
+.chapters-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 200px;
+  background: linear-gradient(135deg, var(--church-parchment) 0%, var(--church-cream) 100%);
+  border: 2px solid var(--church-gold-dark);
+  border-radius: 8px;
+  box-shadow: 
+    0 10px 40px rgba(0, 0, 0, 0.4),
+    0 0 20px rgba(255, 215, 0, 0.15);
+  overflow: hidden;
+  animation: dropdownSlide 0.2s ease;
+}
+
+@keyframes dropdownSlide {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+.chapter-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 16px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(184, 134, 11, 0.2);
+  color: var(--church-ink);
+  font-family: 'Crimson Text', Georgia, serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+}
+
+.chapter-option:last-child {
+  border-bottom: none;
+}
+
+.chapter-option:hover {
+  background: rgba(255, 215, 0, 0.15);
+}
+
+.chapter-option.active {
+  background: rgba(255, 215, 0, 0.2);
+  color: var(--church-gold-dark);
+  font-weight: 600;
+}
+
+.chapter-option .chapter-icon {
+  font-size: 16px;
+  width: 24px;
+  text-align: center;
+}
+
+.chapter-option .chapter-name {
+  flex: 1;
+}
+
+.chapter-option .chapter-check {
+  color: var(--church-gold-dark);
+  font-weight: bold;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PRIEST GUIDE OVERLAY
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.priest-guide-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(26, 15, 10, 0.9);
+  backdrop-filter: blur(5px);
+  animation: overlayFadeIn 0.3s ease;
+}
+
+@keyframes overlayFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.priest-guide-content {
+  display: flex;
+  align-items: flex-end;
+  gap: 20px;
+  max-width: 700px;
+  padding: 20px;
+  animation: guideSlideIn 0.4s ease;
+}
+
+@keyframes guideSlideIn {
+  from { 
+    opacity: 0; 
+    transform: translateY(30px); 
+  }
+  to { 
+    opacity: 1; 
+    transform: translateY(0); 
+  }
+}
+
+.priest-guide-avatar {
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.6));
+  animation: priestFloat 4s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+.priest-guide-message-box {
+  position: relative;
+  background: linear-gradient(135deg, var(--church-parchment) 0%, var(--church-cream) 100%);
+  border: 3px solid var(--church-gold);
+  border-radius: 12px 12px 12px 0;
+  padding: 24px;
+  box-shadow: 
+    0 0 30px rgba(255, 215, 0, 0.3),
+    inset 0 0 30px rgba(255, 215, 0, 0.05);
+  max-width: 500px;
+}
+
+/* Speech bubble tail */
+.priest-guide-message-box::before {
+  content: '';
+  position: absolute;
+  bottom: 20px;
+  left: -15px;
+  width: 0;
+  height: 0;
+  border: 15px solid transparent;
+  border-right-color: var(--church-gold);
+  border-left: 0;
+}
+
+.priest-guide-message-box::after {
+  content: '';
+  position: absolute;
+  bottom: 23px;
+  left: -9px;
+  width: 0;
+  height: 0;
+  border: 12px solid transparent;
+  border-right-color: var(--church-parchment);
+  border-left: 0;
+}
+
+.priest-guide-title {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 12px;
+  color: var(--church-gold-dark);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.priest-guide-title-icon {
+  font-size: 16px;
+}
+
+.priest-guide-text {
+  font-family: 'Crimson Text', Georgia, serif;
+  font-size: 18px;
+  color: var(--church-ink);
+  line-height: 1.7;
+  margin-bottom: 20px;
+}
+
+.priest-guide-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.priest-guide-btn {
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-family: 'Crimson Text', Georgia, serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.priest-guide-btn.primary {
+  background: linear-gradient(135deg, var(--church-gold) 0%, var(--church-gold-dark) 100%);
+  border: none;
+  color: var(--church-ink);
+  box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
+}
+
+.priest-guide-btn.primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(255, 215, 0, 0.5);
+}
+
+.priest-guide-btn.secondary {
+  background: transparent;
+  border: 2px solid var(--church-brown);
+  color: var(--church-brown);
+}
+
+.priest-guide-btn.secondary:hover {
+  background: rgba(93, 64, 55, 0.1);
+}
+
+/* Tour progress dots */
+.tour-progress {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.tour-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--church-paper-dark);
+  transition: all 0.3s ease;
+}
+
+.tour-dot.active {
+  background: var(--church-gold);
+  box-shadow: 0 0 10px var(--church-gold);
+}
+
+.tour-dot.completed {
+  background: var(--church-gold-dark);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MILESTONE CELEBRATION
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.milestone-celebration {
+  position: fixed;
+  inset: 0;
+  z-index: 1001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(26, 15, 10, 0.95);
+  backdrop-filter: blur(8px);
+}
+
+.milestone-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  text-align: center;
+  animation: milestoneAppear 0.5s ease;
+}
+
+@keyframes milestoneAppear {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.milestone-icon {
+  font-size: 64px;
+  animation: milestoneIconPulse 1s ease-in-out infinite;
+}
+
+@keyframes milestoneIconPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+.milestone-badge {
+  padding: 8px 24px;
+  background: linear-gradient(135deg, var(--church-gold) 0%, var(--church-gold-dark) 100%);
+  border-radius: 20px;
+  font-family: 'Press Start 2P', cursive;
+  font-size: 10px;
+  color: var(--church-ink);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  box-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+}
+
+.milestone-priest {
+  display: flex;
+  align-items: flex-end;
+  gap: 20px;
+}
+
+.milestone-priest-avatar {
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 30px rgba(255, 215, 0, 0.8));
+  animation: priestFloat 4s ease-in-out infinite;
+}
+
+.milestone-message {
+  background: linear-gradient(135deg, var(--church-parchment) 0%, var(--church-cream) 100%);
+  border: 3px solid var(--church-gold);
+  border-radius: 12px;
+  padding: 20px 24px;
+  max-width: 350px;
+  text-align: left;
+}
+
+.milestone-message-text {
+  font-family: 'Crimson Text', Georgia, serif;
+  font-size: 16px;
+  font-style: italic;
+  color: var(--church-ink);
+  line-height: 1.6;
+}
+
+.milestone-close-btn {
+  padding: 14px 32px;
+  background: linear-gradient(135deg, var(--church-gold) 0%, var(--church-gold-dark) 100%);
+  border: none;
+  border-radius: 8px;
+  font-family: 'Crimson Text', Georgia, serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--church-ink);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 20px rgba(255, 215, 0, 0.4);
+}
+
+.milestone-close-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 25px rgba(255, 215, 0, 0.5);
+}
+
+/* Milestone particles */
+.milestone-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.milestone-particle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: var(--church-gold);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--church-gold);
+  animation: milestoneParticle 2s ease-out forwards;
+}
+
+@keyframes milestoneParticle {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--tx), var(--ty)) scale(0);
+    opacity: 0;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   SPOTLIGHT EFFECT (for tour)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.spotlight-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  pointer-events: none;
+}
+
+.spotlight-mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(26, 15, 10, 0.85);
+  mask-image: radial-gradient(
+    ellipse var(--spotlight-width, 200px) var(--spotlight-height, 150px) at var(--spotlight-x, 50%) var(--spotlight-y, 50%),
+    transparent 0%,
+    transparent 70%,
+    black 100%
+  );
+  -webkit-mask-image: radial-gradient(
+    ellipse var(--spotlight-width, 200px) var(--spotlight-height, 150px) at var(--spotlight-x, 50%) var(--spotlight-y, 50%),
+    transparent 0%,
+    transparent 70%,
+    black 100%
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MOBILE RESPONSIVE
+   ═══════════════════════════════════════════════════════════════════════════ */
+
 @media (max-width: 768px) {
-  .desktop-only {
-    display: none;
+  .church-shell {
+    padding: 15px;
   }
-  .faith-progress-container {
-    top: 15px;
+
+  .church-topbar {
+    flex-wrap: wrap;
     gap: 10px;
-    left: 50%;
-    transform: translateX(-50%);
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
+    padding: 10px 15px;
   }
-  
-  .faith-progress-bar {
-    width: 200px;
-    height: 30px;
-  }
-  
-  .faith-progress-text {
-    font-size: 10px;
-  }
-  
-  .faith-value {
-    font-size: 12px;
-  }
-  
-  .back-button {
-    top: 15px;
-    left: 15px;
-    padding: 10px;
-    font-size: 8px;
-    z-index: 101;
-    min-width: 40px;
+
+  .church-title {
+    order: -1;
+    width: 100%;
     justify-content: center;
   }
-  
-  .priest-image img {
-    width: 250px;
-    height: 250px;
+
+  .church-back-button {
+    padding: 8px 12px;
+    font-size: 12px;
   }
-  
-  .priest-glow {
-    width: 300px;
-    height: 300px;
+
+  .church-back-text {
+    display: none;
   }
-  
-  .activities-container {
+
+  .church-main-content {
+    padding: 20px 10px;
+    gap: 30px;
+  }
+
+  .priest-section {
+    max-width: 100%;
+  }
+
+  .priest-avatar {
+    width: 150px;
+    height: 150px;
+  }
+
+  .priest-blessing {
+    padding: 12px 16px;
+  }
+
+  .priest-blessing-text {
+    font-size: 14px;
+  }
+
+  .scripture-title {
+    font-size: 14px;
+  }
+
+  /* Chapters dropdown mobile */
+  .chapters-dropdown-trigger {
+    padding: 8px 14px;
+    font-size: 13px;
+    gap: 8px;
+  }
+
+  .chapters-dropdown-trigger .chapter-name {
+    min-width: 70px;
+  }
+
+  .chapters-dropdown-menu {
+    min-width: 180px;
+  }
+
+  .chapter-option {
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+
+  /* Guide adjustments */
+  .priest-guide-content {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .priest-guide-avatar {
+    width: 80px;
+    height: 80px;
+  }
+
+  .priest-guide-message-box {
+    border-radius: 12px;
     padding: 20px;
-    gap: 15px;
   }
-  
-  .activities-title {
+
+  .priest-guide-message-box::before,
+  .priest-guide-message-box::after {
+    display: none;
+  }
+
+  .priest-guide-text {
     font-size: 16px;
-    margin-bottom: 15px;
   }
-  
-  .activity-button {
-    padding: 12px 15px;
-    min-height: 50px;
-    gap: 10px;
+
+  .priest-guide-actions {
+    flex-direction: column;
+    width: 100%;
   }
-  
-  .activity-emoji {
-    font-size: 20px;
-    min-width: 30px;
+
+  .priest-guide-btn {
+    width: 100%;
+    text-align: center;
   }
-  
-  .activity-name {
-    font-size: 10px;
+
+  /* Milestone adjustments */
+  .milestone-priest {
+    flex-direction: column;
+    align-items: center;
   }
-  
-  .activity-description {
+
+  .milestone-priest-avatar {
+    width: 80px;
+    height: 80px;
+  }
+
+  .milestone-message {
+    text-align: center;
+  }
+
+  /* Faith chalice in topbar */
+  .faith-chalice-container {
+    padding: 8px 12px;
+    flex-direction: row;
+    gap: 12px;
+  }
+
+  .faith-chalice {
+    width: 35px;
+    height: 42px;
+  }
+}
+
+@media (max-width: 480px) {
+  .church-topbar {
+    padding: 8px 12px;
+  }
+
+  .church-title-text {
     font-size: 8px;
   }
-  
-  .church-realm-container .audio-control {
-    top: 15px;
-    right: 15px;
-    width: 40px;
-    height: 40px;
-    font-size: 16px;
+
+  .priest-avatar {
+    width: 120px;
+    height: 120px;
+  }
+
+  .scripture-title {
+    font-size: 12px;
+  }
+
+  .priest-guide-text {
+    font-size: 14px;
   }
 }
-
-/* Pixel Art Enhancements */
-.church-realm-container * {
-  image-rendering: pixelated;
-  image-rendering: -moz-crisp-edges;
-  image-rendering: crisp-edges;
-}
-
-/* Mystical Effects */
-.activity-button,
-.back-button,
-.audio-control {
-  text-shadow: 0 0 5px currentColor;
-}
-
-/* Hover Effects */
-.activity-button:active {
-  transform: translateY(-2px) scale(1.02);
-}
-
-.back-button:active {
-  transform: translateY(-1px);
-} 

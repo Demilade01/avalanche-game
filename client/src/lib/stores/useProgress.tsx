@@ -36,10 +36,10 @@ const loadFromStorage = () => {
     console.error('Error loading progress from localStorage:', error);
   }
   
-  // Default values
+  // Default values - Start at 0% for both progress bars
   return {
-    luckProgress: 50,
-    faithProgress: 50,
+    luckProgress: 0,
+    faithProgress: 0,
     casinoBalance: 1000,
     churchBalance: 100,
     lastCasinoTime: Date.now(),
@@ -164,8 +164,8 @@ export const useProgress = create<ProgressState>((set, get) => {
       
       resetProgress: () => {
         const defaultState: ProgressState = {
-          luckProgress: 50,
-          faithProgress: 50,
+          luckProgress: 0,
+          faithProgress: 0,
           casinoBalance: 1000,
           churchBalance: 100,
           lastCasinoTime: Date.now(),
