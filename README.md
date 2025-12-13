@@ -20,7 +20,7 @@ The Church built the Casino.
 Neither can live without the other.  
 
 You are a wanderer between these realms.  
-In the Casino, your **LUCK** will rise and fall as you play.  
+In the Casino, your **LUCK** will rise and fall as you play the casino games.  
 In the Church, your **FAITH** will grow through writing, quests, and prophecy.  
 
 But beware—if you spend too long in one realm, the other will fade.  
@@ -42,13 +42,15 @@ The game is divided into two realms:
 
 ### 🎰 The Casino Realm  
 - **Slot Machines** – Spin for points/coins.  
-- **Memecoin Simulator** – Experience the highs and lows of trading.  
+- **Roulette** 
+- **Aviator**
+- **Coin Flip**
 - **LUCK Progress Bar** – Increases when you win, decreases when you lose.  
 
 ### ✝️ The Church Realm  
 - **Write Sermons** – Choose from crypto topics and create sermons to raise **FAITH**.  
 - **Prophecy Quests** – Complete tasks that strengthen your **FAITH** bar.  
-- **Coin Costs** – Every church activity consumes coins earned in the Casino.  
+- **Casino odd boosts and free games** – You can redeem accumulated FAITH points in the casino.
 
 ### ⚖️ Balance System  
 - Spending too much time in one realm decreases the other’s progress bar.  
@@ -228,6 +230,8 @@ flowchart TB
     class SOLANA,SWITCHBOARD,SPL_TOKEN externalStyle
     class Program programStyle
 ```
+### NOTE: 
+This game is powered by onchain Solana program. You can look at the Programs directory to explore the codes.
 
 ## 🚀 Installation & Setup  
 

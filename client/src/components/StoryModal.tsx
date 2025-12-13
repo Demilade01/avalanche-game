@@ -28,7 +28,7 @@ The Church built the Casino.
 Neither can live without the other.
 
 You are a wanderer between these realms.
-In the Casino, your LUCK will rise and fall as you play.
+In the Casino, your LUCK will rise and fall as you play the casino games.
 In the Church, your FAITH will grow through writing, quests, and prophecy.
 
 But beware—if you spend too long in one realm, the other will fade.
@@ -45,12 +45,11 @@ Will you gamble with the Gambler?
 Or pray with the Priest?
 Perhaps both —because only those who master both sides of the coin can truly understand the world of crypto.
 
-Your Mission is to achieve balance between the two realms. You will earn multipliers for achieving balance.
-For example, you can earn a multiplier of 2x on the total $CNC tokens you've spent in the Casino and the Church.
+Your Mission is to achieve balance between the two realms. You will earn Jackpots and Bonuses for achieving balance.
 
-Welcome to The Casino and The Church.
+Your FAITH points can be redeemable in the Casino.
 
-Enjoy the spectacles while you pray for the miracles.
+Welcome to The Casino and The Church. Enjoy the spectacles while you pray for the miracles.
 
 Click the "Read Backstory" button to read this story again.`;
 
