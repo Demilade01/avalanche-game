@@ -1,0 +1,20 @@
+client/src/components/CasinoRealm.tsx(8,31): error TS2307: Cannot find module '@solana/wallet-adapter-react' or its corresponding type declarations.
+client/src/components/games/Aviator.tsx(41,60): error TS2339: Property 'formatted' does not exist on type '{ decimals: number; symbol: string; value: bigint; }'.
+client/src/components/games/Aviator.tsx(722,47): error TS2552: Cannot find name 'solBalance'. Did you mean 'useBalance'?
+client/src/components/games/CoinFlip.tsx(45,60): error TS2339: Property 'formatted' does not exist on type '{ decimals: number; symbol: string; value: bigint; }'.
+client/src/components/games/CoinFlip.tsx(566,47): error TS2552: Cannot find name 'solBalance'. Did you mean 'useBalance'?
+client/src/components/games/MemecoinSimulator.tsx(7,42): error TS2307: Cannot find module '@solana/wallet-adapter-react' or its corresponding type declarations.
+client/src/components/games/Roulette.tsx(7,42): error TS2307: Cannot find module '@solana/wallet-adapter-react' or its corresponding type declarations.
+client/src/components/games/Roulette.tsx(8,27): error TS2307: Cannot find module '@solana/web3.js' or its corresponding type declarations.
+client/src/components/games/SlotMachine.tsx(7,42): error TS2307: Cannot find module '@solana/wallet-adapter-react' or its corresponding type declarations.
+client/src/components/games/SlotMachine.tsx(8,27): error TS2307: Cannot find module '@solana/web3.js' or its corresponding type declarations.
+client/src/hooks/useAvaxBalance.tsx(14,22): error TS2339: Property 'formatted' does not exist on type '{ decimals: number; symbol: string; value: bigint; }'.
+client/src/hooks/useCncBalance.tsx(2,42): error TS2307: Cannot find module '@solana/wallet-adapter-react' or its corresponding type declarations.
+client/src/hooks/useSolBalance.tsx(2,42): error TS2307: Cannot find module '@solana/wallet-adapter-react' or its corresponding type declarations.
+client/src/lib/wallet/cnc.ts(1,82): error TS2307: Cannot find module '@solana/web3.js' or its corresponding type declarations.
+client/src/lib/wallet/cnc.ts(2,91): error TS2307: Cannot find module '@solana/spl-token' or its corresponding type declarations.
+client/src/lib/wallet/cnc.ts(3,35): error TS2307: Cannot find module '@solana/wallet-adapter-react' or its corresponding type declarations.
+client/src/lib/wallet/sol.ts(1,82): error TS2307: Cannot find module '@solana/web3.js' or its corresponding type declarations.
+client/src/lib/wallet/sol.ts(2,35): error TS2307: Cannot find module '@solana/wallet-adapter-react' or its corresponding type declarations.
+client/src/lib/wallet/useContracts.ts(189,39): error TS2352: Conversion of type 'readonly [number, number, number] | undefined' to type 'number[]' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  The type 'readonly [number, number, number]' is 'readonly' and cannot be assigned to the mutable type 'number[]'.

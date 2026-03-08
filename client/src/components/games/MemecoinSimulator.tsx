@@ -3,9 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { useIsMobile } from "../../hooks/use-is-mobile";
 import { useAudio } from "../../lib/stores/useAudio";
 import { useProgress } from "../../lib/stores/useProgress";
-import { useSolBalance } from "../../hooks/useSolBalance";
-import { useConnection, useWallet } from "@solana/wallet-adapter-react";
-import { requestSolTransferSignature } from "../../lib/wallet/sol";
+import { useAvaxBalance } from "../../hooks/useAvaxBalance";
+import { useAccount } from "wagmi";
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -53,15 +52,14 @@ const MemecoinSimulator: React.FC = () => {
   const navigate = useNavigate();
   const isMobile = useIsMobile();
   const { stopBackgroundMusic, playHit, playSuccess } = useAudio();
-  
+
   // Progress system integration
-  const { 
-    updateLuckProgress 
+  const {
+    updateLuckProgress
   } = useProgress();
-  const { balance: solBalance } = useSolBalance();
+  const { balance: solBalance } = useAvaxBalance();
+  const { isConnected } = useAccount();
   const [cashSim, setCashSim] = useState<number>(0);
-  const { connection } = useConnection();
-  const wallet = useWallet();
 
   // Game state
   const [holdings, setHoldings] = useState<number>(0); // Start with 0 holdings
@@ -96,7 +94,7 @@ const MemecoinSimulator: React.FC = () => {
     pumpAudio.volume = 0.8;
     tradeAudio.volume = 0.6;
     stopBackgroundMusic();
-    
+
     // Start transition
     setTimeout(() => setIsTransitioning(false), 1000);
 
@@ -128,20 +126,20 @@ const MemecoinSimulator: React.FC = () => {
   // Generate new price with volatility - More dramatic for fast-paced trading
   const generateNewPrice = (currentPrice: number): number => {
     const random = Math.random();
-    
+
     // 15% chance for pump (50% to 300% increase) - More dramatic pumps
     if (random < 0.15) {
       const pumpPercent = 50 + Math.random() * 250; // 50% to 300%
       return currentPrice * (1 + pumpPercent / 100);
     }
-    
+
     // 15% chance for dump (50% to 100% decrease) - More dramatic dumps
     if (random < 0.30) {
       const dumpPercent = 50 + Math.random() * 50; // 50% to 100%
       const newPrice = currentPrice * (1 - dumpPercent / 100);
       return Math.max(newPrice, 0.01); // Don't go below $0.01
     }
-    
+
     // 70% chance for normal movement (-20% to +20%) - More volatile normal movement
     const normalChange = (Math.random() - 0.5) * 0.4; // -20% to +20%
     const newPrice = currentPrice * (1 + normalChange);
@@ -194,7 +192,7 @@ const MemecoinSimulator: React.FC = () => {
   // End game function
   const endGame = (reason: 'crash' | 'sold' | 'liquidation', finalPercent: number): void => {
     setGameEnded(true);
-    
+
     if (reason === 'crash') {
       crashAudio.play().catch(console.log);
       // Decrease luck when crashing
@@ -214,33 +212,28 @@ const MemecoinSimulator: React.FC = () => {
       totalValue: Math.round(totalValue * 100) / 100,
       profitLoss: Math.round(profitLoss * 100) / 100,
     });
-    
+
     setTimeout(() => setShowResultModal(true), 1000);
   };
 
   // Trading functions
   const handleBuy = async (): Promise<void> => {
     if (gameEnded) return;
-    
+
     const amount = parseFloat(tradeAmount);
     if (!amount || amount <= 0) return;
-    
+
     const cost = amount * currentPrice;
     if (cost > cashSim) return;
 
-    // Require signature approval before starting or executing the buy
-    try {
-      if (wallet.publicKey && wallet.signTransaction) {
-        await requestSolTransferSignature({ connection, wallet: wallet as any, actuallySend: false });
-      }
-    } catch {
-      return; // user rejected; do not start
-    }
+    // For the Avalanche MVP, buy just updates local state (simulation game).
+    // In the full version, this would call a smart contract.
+    void isConnected; // suppress unused warning
 
     setCashSim(prev => Math.max(0, prev - cost));
     setHoldings(prev => prev + amount);
     setTradeAmount("");
-    
+
     // Start simulation on first buy
     if (!simulationStarted) {
       setSimulationStarted(true);
@@ -248,7 +241,7 @@ const MemecoinSimulator: React.FC = () => {
       // seed line with current price
       setPrices([currentPrice]);
     }
-    
+
     // Add to order history
     const order: Order = {
       id: Date.now(),
@@ -259,24 +252,24 @@ const MemecoinSimulator: React.FC = () => {
       total: cost,
     };
     setOrderHistory(prev => [order, ...prev.slice(0, 9)]); // Keep last 10 orders
-    
+
     tradeAudio.play().catch(console.log);
     playHit();
   };
 
   const handleSell = (): void => {
     if (gameEnded) return;
-    
+
     const amount = parseFloat(tradeAmount);
     if (!amount || amount <= 0) return;
-    
+
     if (amount > holdings) return;
 
     const revenue = amount * currentPrice;
     setCashSim(prev => prev + revenue);
     setHoldings(prev => prev - amount);
     setTradeAmount("");
-    
+
     // Add to order history
     const order: Order = {
       id: Date.now(),
@@ -287,10 +280,10 @@ const MemecoinSimulator: React.FC = () => {
       total: revenue,
     };
     setOrderHistory(prev => [order, ...prev.slice(0, 9)]); // Keep last 10 orders
-    
+
     tradeAudio.play().catch(console.log);
     playHit();
-    
+
     // End game on sell
     endGame('sold', profitLossPercent);
   };
@@ -321,12 +314,12 @@ const MemecoinSimulator: React.FC = () => {
     if (!simulationStarted) {
       return (
         <div className="chart-placeholder">
-                  <div className="start-trading-text">
-          <div className="trading-prompt">🚀</div>
-          <div className="trading-prompt">Click BUY to Start Trading!</div>
-          <div className="trading-subtitle">Enter an amount and click BUY to begin the memecoin simulation</div>
-          <div className="trading-warning">⚠️ Fast-paced trading - Act quickly to lock profits!</div>
-        </div>
+          <div className="start-trading-text">
+            <div className="trading-prompt">🚀</div>
+            <div className="trading-prompt">Click BUY to Start Trading!</div>
+            <div className="trading-subtitle">Enter an amount and click BUY to begin the memecoin simulation</div>
+            <div className="trading-warning">⚠️ Fast-paced trading - Act quickly to lock profits!</div>
+          </div>
         </div>
       );
     }
@@ -570,14 +563,14 @@ const MemecoinSimulator: React.FC = () => {
         <div className="result-modal-overlay">
           <div className="result-modal">
             <h2 className="result-title">
-              {resultData.reason === 'crash' ? '💥 CRASH!' : 
-               resultData.reason === 'sold' ? '💰 SOLD!' : '💸 LIQUIDATED!'}
+              {resultData.reason === 'crash' ? '💥 CRASH!' :
+                resultData.reason === 'sold' ? '💰 SOLD!' : '💸 LIQUIDATED!'}
             </h2>
             <div className="result-content">
               <p className="result-message">
                 {resultData.reason === 'crash' ? 'The memecoin crashed 100%!' :
-                 resultData.reason === 'sold' ? 'You sold your position!' :
-                 'You were liquidated!'}
+                  resultData.reason === 'sold' ? 'You sold your position!' :
+                    'You were liquidated!'}
               </p>
               <div className="result-stats">
                 <div className="stat-row">
@@ -630,4 +623,4 @@ const MemecoinSimulator: React.FC = () => {
   );
 };
 
-export default MemecoinSimulator; 
+export default MemecoinSimulator;

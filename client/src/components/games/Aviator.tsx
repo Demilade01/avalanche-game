@@ -3,15 +3,13 @@ import { useNavigate } from "react-router-dom";
 import { useIsMobile } from "../../hooks/use-is-mobile";
 import { useAudio } from "../../lib/stores/useAudio";
 import { useProgress } from "../../lib/stores/useProgress";
-import { useSolBalance } from "../../hooks/useSolBalance";
-import { useConnection, useWallet } from "@solana/wallet-adapter-react";
-import { PublicKey } from "@solana/web3.js";
-import { requestSolTransferToRecipient } from "../../lib/wallet/sol";
+import { useAccount, useBalance } from "wagmi";
+import { useAviator } from "../../lib/wallet/useContracts";
 import "../../styles/aviator.css";
 
 type RoundPhase = "betting" | "countdown" | "takeoff" | "in-flight" | "crashed";
 
-const HOUSE_WALLET = new PublicKey("ATMeXPi4txKPXgCZHy2r3mUM7aVXgm6LR8MSN2U3mGEy");
+// Aviator on Avalanche — Chainlink VRF determines crash point
 
 const COUNTDOWN_SECONDS = 3;
 const HISTORY_LENGTH = 20;
@@ -37,9 +35,10 @@ const Aviator: React.FC = () => {
   const isMobile = useIsMobile();
   const { stopBackgroundMusic, playHit } = useAudio();
   const { updateLuckProgress } = useProgress();
-  const { balance: solBalance } = useSolBalance();
-  const { connection } = useConnection();
-  const wallet = useWallet();
+  const { address, isConnected } = useAccount();
+  const { data: balanceData } = useBalance({ address });
+  const { placeBet: placeBetOnChain, status: betStatus, result: betResult, resetBet } = useAviator();
+  const avaxBalance = balanceData ? Number(balanceData.value) / Math.pow(10, balanceData.decimals) : 0;
 
   // Canvas refs
   const curveCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -110,7 +109,7 @@ const Aviator: React.FC = () => {
   const curvePointsRef = useRef<{ x: number; y: number }[]>([]);
   const flightStartTimeRef = useRef<number>(0);
 
-  const effectiveBalance = wallet.connected && wallet.publicKey ? (solBalance ?? 0) : 0;
+  const effectiveBalance = isConnected ? avaxBalance : 0;
 
   // Clear timers on unmount
   useEffect(() => {
@@ -170,7 +169,7 @@ const Aviator: React.FC = () => {
       const runwayY = height - 30;
       ctx.fillStyle = "#1a1a2e";
       ctx.fillRect(0, runwayY, width, 30);
-      
+
       // Runway lines
       ctx.strokeStyle = "#ffd700";
       ctx.lineWidth = 2;
@@ -180,7 +179,7 @@ const Aviator: React.FC = () => {
       ctx.lineTo(width * 0.4, runwayY + 15);
       ctx.stroke();
       ctx.setLineDash([]);
-      
+
       // Runway lights
       for (let x = 20; x < width * 0.4; x += 40) {
         ctx.fillStyle = phase === "countdown" ? "#ffd700" : "rgba(255, 215, 0, 0.5)";
@@ -254,7 +253,7 @@ const Aviator: React.FC = () => {
         const idx = Math.floor(progress * (points.length - 1));
         if (idx >= 0 && idx < points.length) {
           const point = points[idx];
-          
+
           ctx.fillStyle = "#00f0ff";
           ctx.shadowColor = "#00f0ff";
           ctx.shadowBlur = 10;
@@ -262,7 +261,7 @@ const Aviator: React.FC = () => {
           ctx.arc(point.x, point.y, 6, 0, Math.PI * 2);
           ctx.fill();
           ctx.shadowBlur = 0;
-          
+
           ctx.fillStyle = "#fff";
           ctx.font = "10px Inter, sans-serif";
           ctx.textAlign = "center";
@@ -328,7 +327,7 @@ const Aviator: React.FC = () => {
   const spawnExplosion = (x: number, y: number) => {
     const colors = ["#ff2fb4", "#ff6fd4", "#ffd700", "#ef4444", "#fff"];
     const newParticles: Particle[] = [];
-    
+
     for (let i = 0; i < 40; i++) {
       const angle = (Math.PI * 2 * i) / 40;
       const speed = 3 + Math.random() * 5;
@@ -349,7 +348,7 @@ const Aviator: React.FC = () => {
   const spawnWinParticles = (x: number, y: number) => {
     const colors = ["#00f0ff", "#ff2fb4", "#ffd700", "#fff", "#ff6fd4"];
     const newParticles: Particle[] = [];
-    
+
     for (let i = 0; i < 30; i++) {
       newParticles.push({
         x,
@@ -377,7 +376,7 @@ const Aviator: React.FC = () => {
     const markers: CashoutMarker[] = [];
     const names = ["Alpha", "Degen", "Lucky", "Whale", "Ape", "Moon", "Diamond", "Paper"];
     const count = 3 + Math.floor(Math.random() * 4);
-    
+
     for (let i = 0; i < count; i++) {
       const mult = 1.1 + Math.random() * (crashAt - 1.2);
       if (mult < crashAt && mult > 1) {
@@ -402,8 +401,8 @@ const Aviator: React.FC = () => {
       remaining -= 1;
       setCountdown(remaining);
       tickAudio.currentTime = 0;
-      tickAudio.play().catch(() => {});
-      
+      tickAudio.play().catch(() => { });
+
       if (remaining <= 0) {
         startTakeoff();
       } else {
@@ -416,17 +415,17 @@ const Aviator: React.FC = () => {
   const startTakeoff = useCallback(() => {
     setPhase("takeoff");
     setTakeoffProgress(0);
-    
+
     engineAudio.currentTime = 0;
     engineAudio.volume = 0.2;
-    engineAudio.play().catch(() => {});
+    engineAudio.play().catch(() => { });
 
     let progress = 0;
     const animate = () => {
       progress += 0.05;
       setTakeoffProgress(progress);
       engineAudio.volume = Math.min(0.5, 0.2 + progress * 0.3);
-      
+
       if (progress >= 1) {
         startFlight();
       } else {
@@ -437,12 +436,10 @@ const Aviator: React.FC = () => {
   }, [engineAudio]);
 
   const startFlight = useCallback(() => {
-    if (!wallet.connected || !wallet.publicKey) {
+    if (!isConnected || !address) {
       setPhase("betting");
       return;
     }
-
-    console.log("wallet connected, starting flight");
 
     const betSize = parseFloat(betInput || "0");
     if (betSize <= 0 || betSize > effectiveBalance) {
@@ -452,16 +449,12 @@ const Aviator: React.FC = () => {
 
     setActiveBet(betSize);
     curvePointsRef.current = [];
-    
+
     (async () => {
+      // Target 1.5x by default if no auto-cashout set, else use autoCashout
+      const targetBps = Math.round((parseFloat(autoCashout) || 1.5) * 10000);
       try {
-        await requestSolTransferToRecipient({
-          connection,
-          wallet: wallet as any,
-          recipient: HOUSE_WALLET,
-          solAmount: betSize,
-          actuallySend: true,
-        });
+        await placeBetOnChain(targetBps, betInput);
       } catch (e) {
         setPhase("betting");
         setActiveBet(0);
@@ -475,22 +468,22 @@ const Aviator: React.FC = () => {
       setPhase("in-flight");
       setMultiplier(1.0);
       setHasCashedOut(false);
-      
+
       setStats((prev) => ({
         ...prev,
         rounds: prev.rounds + 1,
         totalWagered: prev.totalWagered + betSize,
       }));
 
-      // Determine crash point
+      // Simulate the visual flight — actual crash comes from VRF
       const random = Math.random();
       const shaped = Math.pow(random, 2.2);
-      const crash = Number((1 + shaped * 99).toFixed(2));
-      setCrashMultiplier(crash);
+      const visualCrash = Number((1 + shaped * 99).toFixed(2));
+      setCrashMultiplier(visualCrash);
 
       // Generate fake cashouts for social feel
-      const fakeMarkers = generateFakeCashouts(crash);
-      
+      const fakeMarkers = generateFakeCashouts(visualCrash);
+
       flightStartTimeRef.current = performance.now();
       const canvas = curveCanvasRef.current;
       const startX = 80;
@@ -500,17 +493,17 @@ const Aviator: React.FC = () => {
         const elapsed = (now - flightStartTimeRef.current) / 1000;
         const climb = elapsed * 0.4 + Math.pow(elapsed, 1.3) * 0.06;
         const nextMult = Number((1 + climb).toFixed(2));
-        
+
         setMultiplier((prev) => Math.max(prev, nextMult));
 
         // Calculate curve position
         const progress = Math.min(0.95, Math.log(nextMult) / Math.log(100));
         const canvasWidth = canvas?.getBoundingClientRect().width || 600;
         const canvasHeight = canvas?.getBoundingClientRect().height || 400;
-        
+
         const x = startX + progress * (canvasWidth - 150);
         const y = startY - progress * (canvasHeight - 120);
-        
+
         curvePointsRef.current.push({ x, y });
         if (curvePointsRef.current.length > 500) {
           curvePointsRef.current = curvePointsRef.current.slice(-500);
@@ -523,9 +516,9 @@ const Aviator: React.FC = () => {
           }
         });
 
-        // Check crash
-        if (nextMult >= crash) {
-          handleCrash(crash);
+        // Check visual crash
+        if (nextMult >= visualCrash) {
+          handleCrash(visualCrash);
           return;
         }
 
@@ -541,16 +534,16 @@ const Aviator: React.FC = () => {
 
       animationRef.current = requestAnimationFrame(step);
     })();
-  }, [wallet, connection, betInput, effectiveBalance, autoCashout, hasCashedOut, activeBet, engineAudio]);
+  }, [isConnected, address, betInput, effectiveBalance, autoCashout, hasCashedOut, activeBet, engineAudio, placeBetOnChain]);
 
   const handleCrash = (crashAt: number) => {
     setMultiplier(crashAt);
     setPhase("crashed");
     enqueueHistory(crashAt);
-    
+
     engineAudio.pause();
     crashAudio.currentTime = 0;
-    crashAudio.play().catch(() => {});
+    crashAudio.play().catch(() => { });
 
     // Explosion effect
     const canvas = curveCanvasRef.current;
@@ -571,10 +564,10 @@ const Aviator: React.FC = () => {
 
   const handleCashout = (atMultiplier?: number, isAuto = false) => {
     if (phase !== "in-flight" || hasCashedOut || activeBet <= 0) return;
-    
+
     const m = atMultiplier ?? multiplier;
     const win = Number((activeBet * m).toFixed(4));
-    
+
     setHasCashedOut(true);
     setUnclaimed((prev) => prev + win);
     setWinAmount(win);
@@ -593,9 +586,9 @@ const Aviator: React.FC = () => {
 
     if (animationRef.current) cancelAnimationFrame(animationRef.current);
     engineAudio.pause();
-    
+
     cashoutAudio.currentTime = 0;
-    cashoutAudio.play().catch(() => {});
+    cashoutAudio.play().catch(() => { });
 
     // Win particles
     const canvas = curveCanvasRef.current;
@@ -628,16 +621,14 @@ const Aviator: React.FC = () => {
   }, []);
 
   const placeBet = () => {
-    if (!wallet.connected || !wallet.publicKey) {
+    if (!isConnected || !address) {
       navigate("/");
       return;
     }
-    
+
     const betSize = parseFloat(betInput || "0");
     if (betSize <= 0 || betSize > effectiveBalance || phase !== "betting") return;
-    
-    // playHit();
-    // startCountdown();
+
     startFlight();
   };
 
@@ -671,7 +662,7 @@ const Aviator: React.FC = () => {
     if ((phase === "in-flight" || phase === "crashed") && curvePointsRef.current.length > 0) {
       const lastPoint = curvePointsRef.current[curvePointsRef.current.length - 1];
       let angle = -15;
-      
+
       if (curvePointsRef.current.length > 5) {
         const prev = curvePointsRef.current[curvePointsRef.current.length - 6];
         angle = Math.atan2(lastPoint.y - prev.y, lastPoint.x - prev.x) * (180 / Math.PI);
@@ -720,7 +711,7 @@ const Aviator: React.FC = () => {
         <button className="back-btn" onClick={() => navigate("/casino")}>
           ←
         </button>
-        
+
         <div className="header-center">
           <span className="game-title">✈️ AVIATOR</span>
         </div>
@@ -728,7 +719,7 @@ const Aviator: React.FC = () => {
         <div className="header-right">
           <div className="balance-chip">
             <span className="balance-label">Balance</span>
-            <span className="balance-value">{(solBalance ?? 0).toFixed(4)} SOL</span>
+            <span className="balance-value">{(avaxBalance ?? 0).toFixed(4)} SOL</span>
           </div>
           <button className={`icon-btn ${showStats ? "active" : ""}`} onClick={() => setShowStats(!showStats)}>📊</button>
           <button className={`icon-btn ${showRules ? "active" : ""}`} onClick={() => setShowRules(!showRules)}>❓</button>
@@ -741,7 +732,7 @@ const Aviator: React.FC = () => {
         <div className="flight-container">
           <canvas ref={curveCanvasRef} className="curve-canvas" />
           <canvas ref={particleCanvasRef} className="particle-canvas" />
-          
+
           {/* Plane */}
           <div
             className={`plane-element ${phase} ${phase === "crashed" && !hasCashedOut ? "crashing" : ""}`}
@@ -764,33 +755,33 @@ const Aviator: React.FC = () => {
             >
               {multiplier.toFixed(2)}x
             </div>
-            
+
             {phase === "betting" && (
               <div className="multiplier-status">
                 <span className="status-text">PLACE YOUR BET</span>
                 <span className="status-hint">Waiting for takeoff...</span>
               </div>
             )}
-            
+
             {phase === "countdown" && (
               <div className="multiplier-status countdown">
                 <span className="countdown-number">{countdown}</span>
                 <span className="status-text">TAKING OFF</span>
               </div>
             )}
-            
+
             {phase === "takeoff" && (
               <div className="multiplier-status">
                 <span className="status-text">LIFTING OFF...</span>
               </div>
             )}
-            
+
             {phase === "in-flight" && (
               <div className="multiplier-status flying">
                 <span className="status-text">CASH OUT NOW!</span>
               </div>
             )}
-            
+
             {phase === "crashed" && (
               <div className="multiplier-status crashed">
                 <span className="status-text">CRASHED!</span>
@@ -897,10 +888,10 @@ const Aviator: React.FC = () => {
             ) : (
               <button className="action-btn waiting" disabled>
                 <span className="btn-text">
-                  {phase === "countdown" ? `TAKING OFF IN ${countdown}...` : 
-                   phase === "takeoff" ? "LIFTING OFF..." :
-                   phase === "crashed" ? "NEXT ROUND SOON..." :
-                   "WAITING..."}
+                  {phase === "countdown" ? `TAKING OFF IN ${countdown}...` :
+                    phase === "takeoff" ? "LIFTING OFF..." :
+                      phase === "crashed" ? "NEXT ROUND SOON..." :
+                        "WAITING..."}
                 </span>
               </button>
             )}

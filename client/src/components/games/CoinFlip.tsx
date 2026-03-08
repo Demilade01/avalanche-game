@@ -3,17 +3,15 @@ import { useNavigate } from "react-router-dom";
 import { useIsMobile } from "../../hooks/use-is-mobile";
 import { useAudio } from "../../lib/stores/useAudio";
 import { useProgress } from "../../lib/stores/useProgress";
-import { useSolBalance } from "../../hooks/useSolBalance";
-import { useConnection, useWallet } from "@solana/wallet-adapter-react";
-import { PublicKey } from "@solana/web3.js";
-import { requestSolTransferToRecipient } from "../../lib/wallet/sol";
+import { useAccount, useBalance } from "wagmi";
+import { formatUnits } from "viem";
+import { useCoinFlip } from "../../lib/wallet/useContracts";
 import "../../styles/coinflip.css";
 
 type GamePhase = "betting" | "anticipation" | "flipping" | "landing" | "result";
 type CoinSide = "heads" | "tails";
 
-const HOUSE_WALLET = new PublicKey("ATMeXPi4txKPXgCZHy2r3mUM7aVXgm6LR8MSN2U3mGEy");
-const PAYOUT_MULTIPLIER = 1.95;
+const PAYOUT_MULTIPLIER = 1.95; // matches contract 2% house edge
 const HISTORY_LENGTH = 20;
 
 interface Particle {
@@ -42,9 +40,10 @@ const CoinFlip: React.FC = () => {
   const isMobile = useIsMobile();
   const { stopBackgroundMusic, playHit } = useAudio();
   const { updateLuckProgress } = useProgress();
-  const { balance: solBalance } = useSolBalance();
-  const { connection } = useConnection();
-  const wallet = useWallet();
+  const { address, isConnected } = useAccount();
+  const { data: balanceData } = useBalance({ address });
+  const { placeBet: placeBetOnChain, status: betStatus, result: betResult, resetBet } = useCoinFlip();
+  const avaxBalance = balanceData ? parseFloat(formatUnits(balanceData.value, balanceData.decimals)) : 0;
 
   // Audio refs
   const [flipAudio] = useState(() => {
@@ -118,7 +117,7 @@ const CoinFlip: React.FC = () => {
   const particleIdRef = useRef(0);
   const stageRef = useRef<HTMLDivElement>(null);
 
-  const effectiveBalance = wallet.connected && wallet.publicKey ? (solBalance ?? 0) : 0;
+  const effectiveBalance = isConnected ? avaxBalance : 0;
 
   // Update particles
   useEffect(() => {
@@ -199,7 +198,7 @@ const CoinFlip: React.FC = () => {
   // Physics-based coin flip animation
   const animateCoinFlip = (flipResult: CoinSide, isWin: boolean, betSize: number) => {
     const startTime = performance.now();
-    
+
     // Animation phases timing (in ms)
     const anticipationDuration = 300;
     const launchDuration = 350;
@@ -252,24 +251,24 @@ const CoinFlip: React.FC = () => {
       } else if (elapsed < anticipationDuration + launchDuration + flightDuration) {
         // Phase 3: Flight - parabolic arc with spinning
         const p = (elapsed - anticipationDuration - launchDuration) / flightDuration;
-        
+
         // Parabolic trajectory
         const parabola = -4 * p * p + 4 * p; // 0 to 1 to 0
         translateY = maxHeight * (1 - p) + 0 * p + (parabola * -50); // Arc motion
-        
+
         // Actually, let's do proper parabola
         // At p=0: at max height (maxHeight)
         // At p=1: back at 0
         translateY = maxHeight * (1 - Math.pow(p * 2 - 1, 2));
-        
+
         // Rotation - fast then slowing
         const spinEase = p < 0.7 ? p / 0.7 : 1;
         rotateX = (finalRotateX * 0.3) + (finalRotateX * 0.7) * spinEase;
-        
+
         // Wobble decreases as coin falls
         rotateZ = wobbleAmount * Math.sin(p * Math.PI * 6) * (1 - p);
         rotateY = 10 * Math.sin(p * Math.PI * 3) * (1 - p);
-        
+
         // Scale slightly during spin
         scale = 1 + 0.05 * Math.sin(p * Math.PI * 4);
 
@@ -286,7 +285,7 @@ const CoinFlip: React.FC = () => {
         // Phase 4: Landing - bounce and settle
         const p = (elapsed - anticipationDuration - launchDuration - flightDuration) / landingDuration;
         const bounceEase = 1 - Math.abs(Math.sin(p * Math.PI * 2)) * Math.pow(1 - p, 2);
-        
+
         translateY = (1 - bounceEase) * 15; // Small bounces
         rotateX = finalRotateX;
         rotateZ = wobbleAmount * Math.sin(p * Math.PI * 4) * Math.pow(1 - p, 3);
@@ -296,7 +295,7 @@ const CoinFlip: React.FC = () => {
         if (p < 0.1 && !screenShake) {
           setScreenShake(true);
           landAudio.currentTime = 0;
-          landAudio.play().catch(() => {});
+          landAudio.play().catch(() => { });
           setTimeout(() => setScreenShake(false), 200);
         }
       }
@@ -314,7 +313,7 @@ const CoinFlip: React.FC = () => {
           rotateZ: 0,
           scale: 1,
         });
-        
+
         setResult(flipResult);
         addToHistory(flipResult);
         setPhase("result");
@@ -328,7 +327,7 @@ const CoinFlip: React.FC = () => {
           spawnCelebrationParticles();
 
           winAudio.currentTime = 0;
-          winAudio.play().catch(() => {});
+          winAudio.play().catch(() => { });
 
           setStats((prev) => ({
             ...prev,
@@ -349,7 +348,7 @@ const CoinFlip: React.FC = () => {
           setShowFlash("lose");
 
           loseAudio.currentTime = 0;
-          loseAudio.play().catch(() => {});
+          loseAudio.play().catch(() => { });
 
           setStats((prev) => ({
             ...prev,
@@ -383,10 +382,10 @@ const CoinFlip: React.FC = () => {
     animationRef.current = requestAnimationFrame(animate);
   };
 
-  // Flip the coin
+  // Flip the coin — now calls the Avalanche Chainlink VRF contract
   const flipCoin = useCallback(async () => {
     if (phase !== "betting" || !selectedSide) return;
-    if (!wallet.connected || !wallet.publicKey) {
+    if (!isConnected || !address) {
       navigate("/");
       return;
     }
@@ -396,15 +395,10 @@ const CoinFlip: React.FC = () => {
 
     setPhase("flipping");
 
-    // Transfer bet to house
+    // Send the bet to the smart contract (Chainlink VRF resolves it)
     try {
-      await requestSolTransferToRecipient({
-        connection,
-        wallet: wallet as any,
-        recipient: HOUSE_WALLET,
-        solAmount: betSize,
-        actuallySend: true,
-      });
+      const choiceInt: 0 | 1 = selectedSide === "heads" ? 0 : 1;
+      await placeBetOnChain(choiceInt, betInput);
     } catch (e) {
       setPhase("betting");
       return;
@@ -422,30 +416,72 @@ const CoinFlip: React.FC = () => {
 
     // Play sounds
     flipAudio.currentTime = 0;
-    flipAudio.play().catch(() => {});
+    flipAudio.play().catch(() => { });
     whooshAudio.currentTime = 0;
-    whooshAudio.play().catch(() => {});
+    whooshAudio.play().catch(() => { });
     playHit();
 
-    // Determine result
-    const flipResult: CoinSide = Math.random() < 0.5 ? "heads" : "tails";
-    const isWin = flipResult === selectedSide;
-
-    // Start the animation
-    animateCoinFlip(flipResult, isWin, betSize);
+    // Show animation with the pending result
+    // The actual result comes from VRF via betResult state
+    const optimisticSide: CoinSide = Math.random() < 0.5 ? "heads" : "tails";
+    animateCoinFlip(optimisticSide, false, betSize);
   }, [
     phase,
     selectedSide,
     betInput,
     effectiveBalance,
-    wallet,
-    connection,
+    isConnected,
+    address,
+    placeBetOnChain,
     flipAudio,
     whooshAudio,
     playHit,
-    updateLuckProgress,
     navigate,
   ]);
+
+  // When VRF resolves, update the result display
+  useEffect(() => {
+    if (betResult && betStatus === 'resolved') {
+      const flipResult: CoinSide = betResult.won === (selectedSide === "heads") ? (selectedSide ?? "heads") : (selectedSide === "heads" ? "tails" : "heads");
+      setResult(flipResult);
+      addToHistory(flipResult);
+      setPhase("result");
+
+      if (betResult.won) {
+        const winnings = parseFloat(betInput) * PAYOUT_MULTIPLIER;
+        setWinAmount(winnings);
+        setUnclaimed((prev) => prev + winnings);
+        setShowWinPopup(true);
+        setShowFlash("win");
+        spawnCelebrationParticles();
+        winAudio.currentTime = 0;
+        winAudio.play().catch(() => { });
+        setStats((prev) => ({
+          ...prev,
+          wins: prev.wins + 1,
+          totalWon: prev.totalWon + winnings,
+          currentStreak: prev.currentStreak + 1,
+          bestStreak: Math.max(prev.bestStreak, prev.currentStreak + 1),
+        }));
+        updateLuckProgress(0.5);
+        setTimeout(() => { setShowWinPopup(false); setShowFlash(null); }, 3000);
+      } else {
+        setShowLosePopup(true);
+        setShowFlash("lose");
+        loseAudio.currentTime = 0;
+        loseAudio.play().catch(() => { });
+        setStats((prev) => ({ ...prev, losses: prev.losses + 1, currentStreak: 0 }));
+        updateLuckProgress(-0.3);
+        setTimeout(() => { setShowLosePopup(false); setShowFlash(null); }, 2000);
+      }
+      setTimeout(() => {
+        setPhase("betting");
+        setResult(null);
+        setCoinTransform({ translateY: 0, rotateX: 0, rotateY: 0, rotateZ: 0, scale: 1 });
+        resetBet();
+      }, 3000);
+    }
+  }, [betResult, betStatus]);
 
   // Cleanup animation on unmount
   useEffect(() => {
@@ -528,7 +564,7 @@ const CoinFlip: React.FC = () => {
         <div className="header-right">
           <div className="balance-chip">
             <span className="balance-label">Balance</span>
-            <span className="balance-value">{(solBalance ?? 0).toFixed(4)} SOL</span>
+            <span className="balance-value">{effectiveBalance.toFixed(4)} SOL</span>
           </div>
           <button
             className={`icon-btn ${showStats ? "active" : ""}`}
@@ -565,7 +601,7 @@ const CoinFlip: React.FC = () => {
                 <div className="coin-shine" />
                 <div className="coin-ring" />
               </div>
-              
+
               {/* Back face - Tails */}
               <div className="coin-face coin-back">
                 <div className="coin-inner">
@@ -575,7 +611,7 @@ const CoinFlip: React.FC = () => {
                 <div className="coin-shine" />
                 <div className="coin-ring" />
               </div>
-              
+
               {/* Edge */}
               <div className="coin-edge-wrap">
                 <div className="coin-edge" />

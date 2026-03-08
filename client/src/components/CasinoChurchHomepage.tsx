@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useIsMobile } from "../hooks/use-is-mobile";
 import { useAudio } from "../lib/stores/useAudio";
-import { useWallet } from "@solana/wallet-adapter-react";
+import { useAccount } from "wagmi";
 import WalletConnectButton from "./WalletConnectButton";
 import WalletModal from "./WalletModal";
 import StoryModal from "./StoryModal";
@@ -14,15 +14,15 @@ const CasinoChurchHomepage: React.FC = () => {
   const [isAudioInitialized, setIsAudioInitialized] = useState(false);
   const [showWalletModal, setShowWalletModal] = useState(false);
   const [showStoryModal, setShowStoryModal] = useState(false);
-  const { publicKey } = useWallet();
-  const { 
-    backgroundMusic, 
-    hitSound, 
-    successSound, 
+  const { address: publicKey, isConnected } = useAccount();
+  const {
+    backgroundMusic,
+    hitSound,
+    successSound,
     isMuted,
     isMusicPlaying,
-    setBackgroundMusic, 
-    setHitSound, 
+    setBackgroundMusic,
+    setHitSound,
     setSuccessSound,
     playHit,
     playSuccess,
@@ -74,7 +74,7 @@ const CasinoChurchHomepage: React.FC = () => {
           document.addEventListener('touchstart', handleFirstClick);
         }
       };
-      
+
       startMusic();
     }
   }, [isAudioInitialized, isMuted, startBackgroundMusic]);
@@ -102,36 +102,34 @@ const CasinoChurchHomepage: React.FC = () => {
   };
 
   const handleEnterCasino = () => {
-    if (!publicKey) {
+    if (!isConnected) {
       setShowWalletModal(true);
       return;
     }
     playSuccess();
-    console.log("Entering Casino...");
     navigate('/casino');
   };
 
   const handleEnterChurch = () => {
-    if (!publicKey) {
+    if (!isConnected) {
       setShowWalletModal(true);
       return;
     }
     playSuccess();
-    console.log("Entering Church...");
     navigate('/church');
   };
 
   return (
-    <div 
+    <div
       className={`homepage-container ${isMobile ? 'mobile' : 'desktop'}`}
       onClick={handleFirstInteraction}
       onTouchStart={handleFirstInteraction}
     >
       {/* Background Image - Different for mobile */}
       <div className="background-image">
-        <img 
-          src={isMobile ? "/scenes/homepage-mobile.webp" : "/scenes/home_scene.png"} 
-          alt="Casino & Church Scene" 
+        <img
+          src={isMobile ? "/scenes/homepage-mobile.webp" : "/scenes/home_scene.png"}
+          alt="Casino & Church Scene"
         />
       </div>
 
@@ -145,7 +143,7 @@ const CasinoChurchHomepage: React.FC = () => {
       {/* Split Screen Layout */}
       <div className="split-container">
         {/* Casino Side */}
-        <div 
+        <div
           className={`side casino-side ${hoveredSide === 'casino' ? 'hovered' : ''}`}
           onMouseEnter={() => {
             setHoveredSide('casino');
@@ -179,7 +177,7 @@ const CasinoChurchHomepage: React.FC = () => {
 
           {/* Casino Button - Positioned Lower */}
           <div className="button-container casino-button-container">
-            <button 
+            <button
               className="enter-button casino-button"
               onClick={handleEnterCasino}
               onMouseEnter={playHoverSound}
@@ -200,7 +198,7 @@ const CasinoChurchHomepage: React.FC = () => {
         </div>
 
         {/* Church Side */}
-        <div 
+        <div
           className={`side church-side ${hoveredSide === 'church' ? 'hovered' : ''}`}
           onMouseEnter={() => {
             setHoveredSide('church');
@@ -232,7 +230,7 @@ const CasinoChurchHomepage: React.FC = () => {
 
           {/* Church Button - Positioned Lower */}
           <div className="button-container church-button-container">
-            <button 
+            <button
               className="enter-button church-button"
               onClick={handleEnterChurch}
               onMouseEnter={playHoverSound}
@@ -252,9 +250,9 @@ const CasinoChurchHomepage: React.FC = () => {
       <div className="branding">
         <div className="solana-badge">
           <span className="badge-text">Built on</span>
-          <span className="solana-logo">◎ Solana</span>
+          <span className="solana-logo">🔺 Avalanche</span>
         </div>
-        <button 
+        <button
           className="story-button"
           onClick={() => setShowStoryModal(true)}
           title="Read the Game Story"
@@ -265,7 +263,7 @@ const CasinoChurchHomepage: React.FC = () => {
       </div>
 
       {/* Audio Control */}
-      <button 
+      <button
         className="audio-control"
         onClick={toggleMute}
         title={isMuted ? "Unmute" : "Mute"}
@@ -280,15 +278,15 @@ const CasinoChurchHomepage: React.FC = () => {
       </div>
 
       {/* Wallet Modal */}
-      <WalletModal 
-        isOpen={showWalletModal} 
-        onClose={() => setShowWalletModal(false)} 
+      <WalletModal
+        isOpen={showWalletModal}
+        onClose={() => setShowWalletModal(false)}
       />
 
       {/* Story Modal */}
-      <StoryModal 
-        isOpen={showStoryModal} 
-        onClose={() => setShowStoryModal(false)} 
+      <StoryModal
+        isOpen={showStoryModal}
+        onClose={() => setShowStoryModal(false)}
       />
 
       {/* Audio Ready Indicator */}

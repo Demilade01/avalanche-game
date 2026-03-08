@@ -1,71 +1,52 @@
 import React, { useState } from 'react';
-import { useWallet } from '@solana/wallet-adapter-react';
-import { WalletMultiButton } from '@solana/wallet-adapter-react-ui';
+import { ConnectButton } from '@rainbow-me/rainbowkit';
+import { useAccount } from 'wagmi';
 import { useIsMobile } from '../hooks/use-is-mobile';
-// import { useProfile } from '../hooks/useProfile';
-import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
+import { Avatar, AvatarFallback } from './ui/avatar';
 import ProfileModal from './ProfileModal';
 
 const WalletConnectButton: React.FC = () => {
-  const { publicKey } = useWallet();
+  const { address, isConnected } = useAccount();
   const isMobile = useIsMobile();
-  // const { profile, isLoading } = useProfile();
   const [showProfileModal, setShowProfileModal] = useState(false);
 
-  // Truncate wallet address for display
-  const truncateAddress = (address: string) => {
-    return `${address.slice(0, 4)}...${address.slice(-4)}`;
-  };
-
-  const getInitials = (name: string) => {
-    return name
-      .split(' ')
-      .map(word => word[0])
-      .join('')
-      .toUpperCase()
-      .slice(0, 2);
-  };
-
-  const handleProfileClick = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setShowProfileModal(true);
-  };
+  const truncateAddress = (addr: string) =>
+    `${addr.slice(0, 4)}...${addr.slice(-4)}`;
 
   return (
     <>
       <div className="wallet-connect-container">
-        {publicKey ? (
+        {isConnected && address ? (
           <div className="wallet-profile-container">
-            <WalletMultiButton className="wallet-connect-button">
-              <span className="wallet-address">
-                {isMobile ? truncateAddress(publicKey.toString()) : truncateAddress(publicKey.toString())}
-              </span>
-            </WalletMultiButton>
-            
-            <button 
+            <ConnectButton.Custom>
+              {({ openAccountModal }) => (
+                <button className="wallet-connect-button" onClick={openAccountModal}>
+                  <span className="wallet-address">
+                    {truncateAddress(address)}
+                  </span>
+                </button>
+              )}
+            </ConnectButton.Custom>
+
+            <button
               className="profile-avatar-button"
-              onClick={handleProfileClick}
-              disabled={false}
+              onClick={(e) => { e.preventDefault(); e.stopPropagation(); setShowProfileModal(true); }}
             >
               <Avatar className="profile-avatar">
-                <AvatarImage src={''} alt={''} />
                 <AvatarFallback className="profile-avatar-fallback">
-                  {getInitials('')}
+                  {address.slice(2, 4).toUpperCase()}
                 </AvatarFallback>
               </Avatar>
             </button>
           </div>
         ) : (
-          <WalletMultiButton className="wallet-connect-button">
-            {publicKey ? (
-              <span className="wallet-address">
-                {truncateAddress(publicKey)}
-              </span>
-            ) : (
-              <span className="connect-text">CONNECT</span>
+          <ConnectButton.Custom>
+            {({ openConnectModal }) => (
+              <button className="wallet-connect-button" onClick={openConnectModal}>
+                <span className="connect-text">CONNECT</span>
+              </button>
             )}
-          </WalletMultiButton>
+          </ConnectButton.Custom>
         )}
       </div>
 
@@ -73,10 +54,10 @@ const WalletConnectButton: React.FC = () => {
         isOpen={showProfileModal}
         onClose={() => setShowProfileModal(false)}
         profile={null}
-        walletAddress={publicKey?.toString() || ''}
+        walletAddress={address || ''}
       />
     </>
   );
 };
 
-export default WalletConnectButton; 
+export default WalletConnectButton;

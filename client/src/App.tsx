@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
-import { useWallet } from "@solana/wallet-adapter-react";
+import { useAccount } from "wagmi";
 import { WalletProvider } from "./lib/wallet/WalletProvider";
 import CasinoChurchHomepage from "./components/CasinoChurchHomepage";
 import CasinoRealm from "./components/CasinoRealm";
@@ -17,15 +17,11 @@ import GamesCatalog from "./components/games/GamesCatalog";
 import "./styles/homepage.css";
 import "./styles/wallet.css";
 
+// ── Wallet-guard route — redirects to '/' if wallet not connected ────────────
 const ProtectedRoute = ({ element }: { element: JSX.Element }) => {
-  const wallet = useWallet();
+  const { isConnected, isConnecting } = useAccount();
   const [shouldRedirect, setShouldRedirect] = useState(false);
 
-  const isConnecting =
-    wallet.connecting || wallet.wallet?.adapter?.connecting === true;
-  const isConnected = wallet.connected && !!wallet.publicKey;
-
-  // Give the wallet a brief window to finish auto-connecting before redirecting.
   useEffect(() => {
     if (isConnected || isConnecting) {
       setShouldRedirect(false);
@@ -43,8 +39,6 @@ const ProtectedRoute = ({ element }: { element: JSX.Element }) => {
     );
   }
 
-  console.log("connection from app.tsx is: ",isConnected);
-
   if (!isConnected && shouldRedirect) {
     return <Navigate to="/" replace />;
   }
@@ -56,7 +50,6 @@ function App() {
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
-    // Simple loading delay to ensure assets are ready
     const timer = setTimeout(() => setIsLoaded(true), 500);
     return () => clearTimeout(timer);
   }, []);
@@ -78,7 +71,6 @@ function App() {
             <Route path="/casino" element={<ProtectedRoute element={<CasinoRealm />} />} />
             <Route path="/casino/roulette" element={<ProtectedRoute element={<Roulette />} />} />
             <Route path="/casino/slots" element={<ProtectedRoute element={<SlotMachine />} />} />
-            
             <Route path="/casino/aviator" element={<ProtectedRoute element={<Aviator />} />} />
             <Route path="/casino/coinflip" element={<ProtectedRoute element={<CoinFlip />} />} />
             <Route path="/casino/memecoin" element={<ProtectedRoute element={<MemecoinSimulator />} />} />

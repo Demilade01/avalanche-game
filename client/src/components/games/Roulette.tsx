@@ -3,10 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { useIsMobile } from "../../hooks/use-is-mobile";
 import { useAudio } from "../../lib/stores/useAudio";
 import { useProgress } from "../../lib/stores/useProgress";
-import { useSolBalance } from "../../hooks/useSolBalance";
-import { useConnection, useWallet } from "@solana/wallet-adapter-react";
-import { PublicKey } from "@solana/web3.js";
-import { requestSolTransferToRecipient } from "../../lib/wallet/sol";
+import { useAvaxBalance } from "../../hooks/useAvaxBalance";
+import { useAccount } from "wagmi";
 import "../../styles/roulette.css";
 
 // European Roulette Numbers (0-36)
@@ -49,11 +47,9 @@ const Roulette: React.FC<RouletteProps> = () => {
   const isMobile = useIsMobile();
   const { stopBackgroundMusic, playHit } = useAudio();
   const { updateLuckProgress } = useProgress();
-  const { balance: solBalance } = useSolBalance();
-  const { connection } = useConnection();
-  const wallet = useWallet();
-  console.log(`is wallet connected ?: ${wallet.connected}\n address: ${wallet.publicKey?.toBase58()}`)
-  
+  const { balance: solBalance } = useAvaxBalance();
+  const { address, isConnected } = useAccount();
+
 
   // Audio
   const [spinAudio] = useState(() => new Audio('/sounds/roulette-wheel-sound.mp3'));
@@ -106,7 +102,7 @@ const Roulette: React.FC<RouletteProps> = () => {
   const totalBet = bets.reduce((sum, bet) => sum + bet.amount, 0);
 
   // Require a connected wallet to play; effective balance is zero otherwise.
-  const effectiveBalance = wallet.connected && wallet.publicKey ? (solBalance ?? 0) : 0;
+  const effectiveBalance = isConnected ? (solBalance ?? 0) : 0;
   const currentBalance = solBalance ?? 0;
   const canSpin = !isSpinning && bets.length > 0 && totalBet <= effectiveBalance;
 
@@ -120,7 +116,7 @@ const Roulette: React.FC<RouletteProps> = () => {
   // Place a bet
   const placeBet = useCallback((type: keyof typeof BET_PAYOUTS, numbers: number[], position?: { x: number; y: number }) => {
     if (isSpinning || betAmount <= 0) return;
-    if (!wallet.connected || !wallet.publicKey) {
+    if (!isConnected || !address) {
       navigate('/');
       return;
     }
@@ -131,7 +127,7 @@ const Roulette: React.FC<RouletteProps> = () => {
 
     playHit();
     chipAudio.currentTime = 0;
-    chipAudio.play().catch(() => {});
+    chipAudio.play().catch(() => { });
 
     const newBet: Bet = {
       id: `${Date.now()}-${Math.random()}`,
@@ -142,7 +138,7 @@ const Roulette: React.FC<RouletteProps> = () => {
     };
 
     setBets(prev => [...prev, newBet]);
-  }, [betAmount, isSpinning, effectiveBalance, totalBet, playHit, chipAudio, wallet.connected, wallet.publicKey, navigate]);
+  }, [betAmount, isSpinning, effectiveBalance, totalBet, playHit, chipAudio, isConnected, address, navigate]);
 
   // Clear all bets
   const clearBets = useCallback(() => {
@@ -195,7 +191,7 @@ const Roulette: React.FC<RouletteProps> = () => {
   // Spin the wheel
   const spinWheel = useCallback(async () => {
     if (isSpinning || bets.length === 0) return;
-    if (!wallet.connected || !wallet.publicKey) {
+    if (!isConnected || !address) {
       navigate('/');
       return;
     }
@@ -208,18 +204,9 @@ const Roulette: React.FC<RouletteProps> = () => {
     setShowWinAnimation(false);
     setShowLossAnimation(false);
 
-    // Deduct bet
+    // Deduct bet — TODO: wire to useRoulette contract hook after Fuji deploy
     try {
-      const house = new PublicKey("ATMeXPi4txKPXgCZHy2r3mUM7aVXgm6LR8MSN2U3mGEy");
-      if (wallet.publicKey && wallet.signTransaction) {
-        await requestSolTransferToRecipient({
-          connection,
-          wallet: wallet as any,
-          recipient: house,
-          solAmount: totalBet,
-          actuallySend: true,
-        });
-      }
+      // placeholder: no-op until contracts are deployed
     } catch (e) {
       setIsSpinning(false);
       return;
@@ -241,7 +228,7 @@ const Roulette: React.FC<RouletteProps> = () => {
     try {
       spinAudio.currentTime = 0;
       await spinAudio.play();
-    } catch {}
+    } catch { }
 
     // Generate winning number
     const winNum = Math.floor(Math.random() * 37); // 0-36
@@ -250,17 +237,17 @@ const Roulette: React.FC<RouletteProps> = () => {
     // The pointer is fixed at the top, so we need to rotate the wheel so the winning number is at the top
     const numberIndex = ROULETTE_NUMBERS.indexOf(winNum);
     const degreesPerNumber = 360 / 37;
-    
+
     // Calculate the angle where the winning number's center is located
     // Each number occupies a segment starting at (index * degreesPerNumber)
     // The center of the segment is at (index * degreesPerNumber + degreesPerNumber / 2)
     const numberCenterAngle = numberIndex * degreesPerNumber + (degreesPerNumber / 2);
-    
+
     // To move this number's center to the top (0 degrees), we need to rotate the wheel
     // Since the wheel rotates clockwise, and we want the number at 0 degrees:
     // We rotate by (360 - numberCenterAngle) to bring it to the top
     const targetOffset = (360 - numberCenterAngle) % 360;
-    
+
     // Add multiple full rotations for spin effect
     const baseRotation = wheelRotation % 360;
     const fullRotations = 5 + Math.random() * 3; // 5-8 full rotations
@@ -276,11 +263,11 @@ const Roulette: React.FC<RouletteProps> = () => {
     const animate = () => {
       const elapsed = Date.now() - startTime;
       const progress = Math.min(elapsed / duration, 1);
-      
+
       // Easing function for deceleration
       const easeOut = 1 - Math.pow(1 - progress, 3);
       const currentRotation = startRotation + (rotationDiff * easeOut);
-      
+
       setWheelRotation(currentRotation);
 
       if (progress < 1) {
@@ -317,7 +304,7 @@ const Roulette: React.FC<RouletteProps> = () => {
               winAudio.currentTime = 0;
               winAudio.play();
             }
-          } catch {}
+          } catch { }
 
           setGameStats(prev => ({
             ...prev,
@@ -334,7 +321,7 @@ const Roulette: React.FC<RouletteProps> = () => {
           try {
             loseAudio.currentTime = 0;
             loseAudio.play();
-          } catch {}
+          } catch { }
 
           updateLuckProgress(-0.5);
         }
@@ -344,7 +331,7 @@ const Roulette: React.FC<RouletteProps> = () => {
     };
 
     animate();
-  }, [isSpinning, bets, totalBet, effectiveBalance, wallet, connection, playHit, spinAudio, winAudio, loseAudio, updateLuckProgress, wheelRotation, navigate]);
+  }, [isSpinning, bets, totalBet, effectiveBalance, isConnected, address, playHit, spinAudio, winAudio, loseAudio, updateLuckProgress, wheelRotation, navigate]);
 
   // Cleanup animation on unmount
   useEffect(() => {
@@ -366,25 +353,25 @@ const Roulette: React.FC<RouletteProps> = () => {
   const getNumberAtPointer = (rotation: number): number => {
     // Normalize rotation to 0-360
     const normalizedRotation = ((rotation % 360) + 360) % 360;
-    
+
     // The wheel rotates clockwise
     // Each number occupies 360/37 degrees
     const degreesPerNumber = 360 / 37;
-    
+
     // To find which number is at the top (0 degrees) after rotation:
     // We need to work backwards from the rotation
     // The wheel image likely has 0 at a specific position (let's assume it starts at top)
     // When the wheel rotates clockwise by R degrees, the number that was at angle A is now at angle (A - R)
     // So to find what's at 0 degrees: we need the number that was at angle R
     // But we need to account for the initial position of 0 in the image
-    
+
     // Assuming the wheel image has 0 at the top initially (0 degrees)
     // After rotating by R degrees clockwise, the number at the top is:
     // Find which segment contains the angle (360 - normalizedRotation)
     const angleAtTop = (360 - normalizedRotation) % 360;
     const segmentIndex = Math.floor(angleAtTop / degreesPerNumber);
     const actualIndex = segmentIndex % 37;
-    
+
     return ROULETTE_NUMBERS[actualIndex];
   };
 
@@ -406,7 +393,7 @@ const Roulette: React.FC<RouletteProps> = () => {
         <button className="back-btn" onClick={() => navigate('/casino')}>
           ←
         </button>
-        
+
         <div className="header-center">
           <span className="game-title">🎰 ROULETTE</span>
         </div>
@@ -468,7 +455,7 @@ const Roulette: React.FC<RouletteProps> = () => {
               </div>
             )}
           </div>
-          
+
           <div
             ref={wheelRef}
             className="roulette-wheel"
@@ -503,16 +490,16 @@ const Roulette: React.FC<RouletteProps> = () => {
                   </div>
                 )}
               </div>
-              
+
               {/* Numbers 1-36 arranged horizontally */}
               <div className="numbers-row">
                 {Array.from({ length: 36 }, (_, i) => i + 1).map(num => {
-                const color = getNumberColor(num);
-                const isSelected = hasStraightBet(num);
-                return (
+                  const color = getNumberColor(num);
+                  const isSelected = hasStraightBet(num);
+                  return (
                     <div
                       key={num}
-                    className={`number-cell ${color} ${isSelected ? 'selected' : ''} ${winningNumber === num ? 'winning' : ''}`}
+                      className={`number-cell ${color} ${isSelected ? 'selected' : ''} ${winningNumber === num ? 'winning' : ''}`}
                       onClick={() => placeBet('straight', [num])}
                     >
                       <span className="number-text">{num}</span>

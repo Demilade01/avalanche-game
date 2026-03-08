@@ -5,8 +5,7 @@ import { useAudio } from "../lib/stores/useAudio";
 import { useProgress } from "../lib/stores/useProgress";
 import { useCasinoProgress } from "../lib/stores/useCasinoProgress";
 import "../styles/casino-realm.css";
-import { useConnection } from "@solana/wallet-adapter-react";
-import { useSolBalance } from "../hooks/useSolBalance";
+import { useAvaxBalance } from "../hooks/useAvaxBalance";
 import GamblerGuide from "./casino/GamblerGuide";
 
 const CasinoRealm: React.FC = () => {
@@ -20,7 +19,7 @@ const CasinoRealm: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [isShuffling, setIsShuffling] = useState(false);
   const [deckHovered, setDeckHovered] = useState(false);
-  
+
   // Progress system integration
   const {
     luckProgress,
@@ -31,10 +30,9 @@ const CasinoRealm: React.FC = () => {
   // Casino progress tracking (for guided tour)
   const { recordVisit } = useCasinoProgress();
 
-  // Wallet + CNC balance
-  const { connection } = useConnection();
-  const { balance: solBalance } = useSolBalance();
-  
+  // Wallet + AVAX balance
+  const { balance: solBalance } = useAvaxBalance();
+
   const {
     backgroundMusic,
     hitSound,
@@ -92,7 +90,7 @@ const CasinoRealm: React.FC = () => {
   useEffect(() => {
     applyCrossRealmDecay();
     setLastCasinoTime();
-    
+
     const decayInterval = setInterval(() => {
       applyCrossRealmDecay();
     }, 30000);
@@ -173,11 +171,11 @@ const CasinoRealm: React.FC = () => {
 
   const handleTouchEnd = () => {
     if (!touchStartX.current || !touchEndX.current) return;
-    
+
     const distance = touchStartX.current - touchEndX.current;
     const isLeftSwipe = distance > minSwipeDistance;
     const isRightSwipe = distance < -minSwipeDistance;
-    
+
     if (isLeftSwipe) {
       // Swipe left = show next card
       shuffleDeck('left');
@@ -185,7 +183,7 @@ const CasinoRealm: React.FC = () => {
       // Swipe right = show previous card
       shuffleDeck('right');
     }
-    
+
     // Reset values
     touchStartX.current = null;
     touchEndX.current = null;
@@ -224,7 +222,7 @@ const CasinoRealm: React.FC = () => {
     if (isShuffling) return;
     playHit();
     setIsShuffling(true);
-    
+
     setTimeout(() => {
       if (direction === 'left') {
         setDeckIndex((prev) => (prev + 1) % featuredGames.length);
@@ -350,7 +348,7 @@ const CasinoRealm: React.FC = () => {
             </h1>
             <p className="hero-subtitle">Swipe through the deck, spin the reels, chase the jackpot.</p>
           </div>
-          
+
           {/* Luck Meter */}
           <div id="casino-luck-meter" className="luck-meter">
             <div className="luck-header">
@@ -381,8 +379,8 @@ const CasinoRealm: React.FC = () => {
               <span className="title-badge">HOT</span>
             </div>
             <div className="deck-controls">
-              <button 
-                className="deck-btn prev" 
+              <button
+                className="deck-btn prev"
                 onClick={() => shuffleDeck('right')}
                 onMouseEnter={playHoverSound}
                 disabled={isShuffling}
@@ -390,8 +388,8 @@ const CasinoRealm: React.FC = () => {
                 ‹
               </button>
               <span className="deck-counter">{deckIndex + 1} / {featuredGames.length}</span>
-              <button 
-                className="deck-btn next" 
+              <button
+                className="deck-btn next"
                 onClick={() => shuffleDeck('left')}
                 onMouseEnter={playHoverSound}
                 disabled={isShuffling}
@@ -401,7 +399,7 @@ const CasinoRealm: React.FC = () => {
             </div>
           </div>
 
-          <div 
+          <div
             className={`card-deck ${isShuffling ? 'shuffling' : ''} ${deckHovered ? 'hovered' : ''}`}
             onMouseEnter={() => setDeckHovered(true)}
             onMouseLeave={() => setDeckHovered(false)}
@@ -416,8 +414,8 @@ const CasinoRealm: React.FC = () => {
                 style={{
                   zIndex: 10 - index,
                   transform: `
-                    translateX(${index * (isMobile ? 8 : 15)}px) 
-                    translateY(${index * (isMobile ? 4 : 8)}px) 
+                    translateX(${index * (isMobile ? 8 : 15)}px)
+                    translateY(${index * (isMobile ? 4 : 8)}px)
                     rotate(${(index - 2) * (deckHovered ? 4 : 2)}deg)
                     scale(${1 - index * 0.04})
                   `,
@@ -480,8 +478,8 @@ const CasinoRealm: React.FC = () => {
 
           <div id="casino-games-grid" className="games-grid">
             {filteredGames.map((game, index) => (
-              <div 
-                key={game.id} 
+              <div
+                key={game.id}
                 className="game-card"
                 style={{ animationDelay: `${index * 0.1}s` }}
               >
@@ -566,7 +564,7 @@ const CasinoRealm: React.FC = () => {
       )}
 
       {/* Gambler Guide (Tour System) */}
-      <GamblerGuide 
+      <GamblerGuide
         onTourComplete={() => console.log('Casino tour completed!')}
       />
     </div>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { WalletMultiButton } from '@solana/wallet-adapter-react-ui';
+import { ConnectButton } from '@rainbow-me/rainbowkit';
 
 interface WalletModalProps {
   isOpen: boolean;
@@ -19,21 +19,28 @@ const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => {
               ✕
             </button>
           </div>
-          
+
           <div className="wallet-modal-body">
-            <div className="wallet-modal-icon">🔐</div>
+            <div className="wallet-modal-icon">🔺</div>
             <p className="wallet-modal-message">
-              You must connect your Solana wallet to enter the realms.
+              Connect your Avalanche wallet to enter the realms.
             </p>
             <p className="wallet-modal-subtitle">
-              Connect your wallet to start your journey in The Casino & The Church.
+              Use MetaMask or Avalanche Core — make sure you're on the Fuji testnet.
             </p>
           </div>
-          
+
           <div className="wallet-modal-footer">
-            <WalletMultiButton className="wallet-modal-connect-button">
-              CONNECT WALLET
-            </WalletMultiButton>
+            <ConnectButton.Custom>
+              {({ openConnectModal }) => (
+                <button
+                  className="wallet-modal-connect-button"
+                  onClick={() => { openConnectModal(); onClose(); }}
+                >
+                  CONNECT WALLET
+                </button>
+              )}
+            </ConnectButton.Custom>
           </div>
         </div>
       </div>
@@ -41,4 +48,4 @@ const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => {
   );
 };
 
-export default WalletModal; 
+export default WalletModal;

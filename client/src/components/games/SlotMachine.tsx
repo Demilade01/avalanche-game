@@ -3,10 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { useIsMobile } from "../../hooks/use-is-mobile";
 import { useAudio } from "../../lib/stores/useAudio";
 import { useProgress } from "../../lib/stores/useProgress";
-import { useSolBalance } from "../../hooks/useSolBalance";
-import { useConnection, useWallet } from "@solana/wallet-adapter-react";
-import { PublicKey } from "@solana/web3.js";
-import { requestSolTransferToRecipient } from "../../lib/wallet/sol";
+import { useAvaxBalance } from "../../hooks/useAvaxBalance";
+import { useAccount } from "wagmi";
 import "../../styles/slot-machine.css";
 
 // Symbol definitions
@@ -80,10 +78,8 @@ const SlotMachine: React.FC = () => {
   const isMobile = useIsMobile();
   const { stopBackgroundMusic, playHit } = useAudio();
   const { updateLuckProgress } = useProgress();
-  const { balance: solBalance } = useSolBalance();
-  const { connection } = useConnection();
-  const wallet = useWallet();
-  console.log(`is wallet connected ?: ${wallet.connected}\n address: ${wallet.publicKey?.toBase58()}`)
+  const { balance: solBalance } = useAvaxBalance();
+  const { address, isConnected } = useAccount();
 
   // Audio
   const [spinAudio] = useState(() => new Audio('/sounds/spinning_slot_machine.wav'));
@@ -194,10 +190,10 @@ const SlotMachine: React.FC = () => {
 
   // Start spinning a reel
   const startReelSpin = (reelIndex: number) => {
-      setReels(prev => {
-        const updated = [...prev];
+    setReels(prev => {
+      const updated = [...prev];
       const reel = { ...updated[reelIndex] };
-      
+
       if (reel.intervalId) {
         clearInterval(reel.intervalId);
       }
@@ -227,7 +223,7 @@ const SlotMachine: React.FC = () => {
 
           if (currentReel.offset >= itemH) {
             currentReel.offset -= itemH;
-            
+
             if (currentReel.stopping && !currentReel.landingSet) {
               currentReel.symbols = [...currentReel.targetSymbols];
               currentReel.landingSet = true;
@@ -252,9 +248,9 @@ const SlotMachine: React.FC = () => {
 
           const updated = [...current];
           updated[reelIndex] = currentReel;
-        return updated;
-      });
-    }, 16);
+          return updated;
+        });
+      }, 16);
 
       reel.intervalId = intervalId;
       updated[reelIndex] = reel;
@@ -299,20 +295,20 @@ const SlotMachine: React.FC = () => {
 
       // Replace wilds with base symbol
       if (baseSymbol) {
-        checkedSymbols = checkedSymbols.map(sym => 
+        checkedSymbols = checkedSymbols.map(sym =>
           sym === SYMBOLS.WILD ? baseSymbol! : sym
         );
       }
 
       // Count matches
       if (baseSymbol) {
-        const matchCount = checkedSymbols.filter(s => s === baseSymbol).length + 
-                         checkedSymbols.filter(s => s === SYMBOLS.WILD).length;
-        
+        const matchCount = checkedSymbols.filter(s => s === baseSymbol).length +
+          checkedSymbols.filter(s => s === SYMBOLS.WILD).length;
+
         if (matchCount >= 3) {
           const payoutTable = PAYOUTS[baseSymbol] || PAYOUTS["🍒"];
           const payout = payoutTable[matchCount - 1] || 0;
-          
+
           if (payout > 0) {
             wins.push({
               lineIndex,
@@ -351,12 +347,12 @@ const SlotMachine: React.FC = () => {
   const handleSpin = useCallback(async () => {
     console.log("inside handle spin");
     if (isSpinning) return;
-    
+
     const currentBalance = solBalance ?? 0;
     const isFreeSpin = freeSpinsRemaining > 0;
 
     console.log(`is free spin ?: ${isFreeSpin}`)
-    
+
     if (!isFreeSpin && (totalBet <= 0 || totalBet > currentBalance)) {
       return;
     }
@@ -370,22 +366,12 @@ const SlotMachine: React.FC = () => {
     // Deduct bet only if not free spin
     if (!isFreeSpin) {
       console.log("starting to init transfer")
+      // Deduct bet — TODO: wire to useSlots contract hook after Fuji deploy
       try {
-        const house = new PublicKey("ATMeXPi4txKPXgCZHy2r3mUM7aVXgm6LR8MSN2U3mGEy");
-        if (wallet.publicKey && wallet.signTransaction) {
-            await requestSolTransferToRecipient({ 
-              connection, 
-              wallet: wallet as any, 
-              recipient: house, 
-              solAmount: totalBet, 
-              actuallySend: true 
-            });
-
-            console.log("transfer complete")
-        }
+        // placeholder: no-op until contracts are deployed
+        void isConnected; // suppress unused warning
       } catch (e) {
-          console.log("an error occured during transfer: ",e);
-          setIsSpinning(false);
+        setIsSpinning(false);
         return;
       }
 
@@ -412,7 +398,7 @@ const SlotMachine: React.FC = () => {
     try {
       spinAudio.currentTime = 0;
       await spinAudio.play();
-    } catch {}
+    } catch { }
 
     // Generate final symbols
     const finalSymbols: string[][] = [];
@@ -448,13 +434,13 @@ const SlotMachine: React.FC = () => {
             // Check wins
             const currentGrid = current.map(r => r.symbols);
             const wins = checkWins(currentGrid);
-            
+
             if (wins.length > 0) {
               const totalWin = wins.reduce((sum, w) => sum + w.payout, 0);
               setWinLines(wins);
               setLastWin(totalWin);
               setUnclaimed(prev => prev + totalWin);
-              
+
               setGameStats(prev => ({
                 ...prev,
                 totalWins: prev.totalWins + 1,
@@ -471,7 +457,7 @@ const SlotMachine: React.FC = () => {
                   winAudio.currentTime = 0;
                   winAudio.play();
                 }
-                } catch {}
+              } catch { }
 
               // Show win animation
               setShowWinAnimation(true);
@@ -484,13 +470,13 @@ const SlotMachine: React.FC = () => {
               setLastWin(0);
               setShowLossAnimation(true);
               setTimeout(() => setShowLossAnimation(false), 3000);
-              
+
               // Play lose sound
               try {
                 loseAudio.currentTime = 0;
                 loseAudio.play();
-              } catch {}
-              
+              } catch { }
+
               updateLuckProgress(-0.5);
             }
 
@@ -514,7 +500,7 @@ const SlotMachine: React.FC = () => {
         });
       }, 50);
     }, Math.max(...stopDelays) + 500);
-  }, [isSpinning, totalBet, solBalance, wallet, connection, quickSpin, playHit, spinAudio, winAudio, bigWinAudio, checkWins, updateLuckProgress, autoSpin, autoSpinRemaining, freeSpinsRemaining]);
+  }, [isSpinning, totalBet, solBalance, isConnected, quickSpin, playHit, spinAudio, winAudio, bigWinAudio, checkWins, updateLuckProgress, autoSpin, autoSpinRemaining, freeSpinsRemaining]);
 
   // Auto-spin handler
   const handleAutoSpin = () => {
@@ -547,7 +533,7 @@ const SlotMachine: React.FC = () => {
 
   const currentBalance = solBalance ?? 0;
   const canSpin = !isSpinning && (
-    freeSpinsRemaining > 0 || 
+    freeSpinsRemaining > 0 ||
     (totalBet > 0 && totalBet <= currentBalance)
   );
 
@@ -564,7 +550,7 @@ const SlotMachine: React.FC = () => {
         <button className="back-btn" onClick={() => navigate('/casino')}>
           ←
         </button>
-        
+
         <div className="header-center">
           <span className="game-title">🎰 SLOTS</span>
         </div>
@@ -586,28 +572,28 @@ const SlotMachine: React.FC = () => {
           )}
         </div>
         <div className="header-controls">
-          <button 
+          <button
             className={`icon-btn ${showPaytable ? 'active' : ''}`}
             onClick={() => setShowPaytable(!showPaytable)}
             title="Paytable"
           >
             📊
           </button>
-          <button 
+          <button
             className={`icon-btn ${showStats ? 'active' : ''}`}
             onClick={() => setShowStats(!showStats)}
             title="Statistics"
           >
             📈
           </button>
-          <button 
+          <button
             className={`icon-btn ${quickSpin ? 'active' : ''}`}
             onClick={() => setQuickSpin(!quickSpin)}
             title="Quick Spin"
           >
             ⚡
           </button>
-          <button 
+          <button
             className={`icon-btn ${showRules ? 'active' : ''}`}
             onClick={() => setShowRules(!showRules)}
             title="Rules"
@@ -625,16 +611,16 @@ const SlotMachine: React.FC = () => {
             {/* Reels */}
             <div className="reels-container">
               {reels.map((reel, reelIndex) => (
-                <div 
-                  key={reelIndex} 
+                <div
+                  key={reelIndex}
                   className="reel-column"
                   ref={el => reelRefs.current[reelIndex] = el}
                 >
                   <div className="reel-mask">
                     {reel.isSpinning ? (
-                      <div 
+                      <div
                         className="reel-scroll"
-                        style={{ 
+                        style={{
                           transform: `translateY(${reel.offset}px)`,
                           transition: reel.stopping ? 'none' : 'transform 0.1s linear'
                         }}
@@ -643,13 +629,13 @@ const SlotMachine: React.FC = () => {
                           <div key={i} className="slot-symbol">
                             {i < ROWS ? reel.symbols[i] : randomSymbol()}
                           </div>
-                  ))}
-                </div>
-              ) : (
+                        ))}
+                      </div>
+                    ) : (
                       reel.symbols.map((symbol, rowIndex) => (
-                        <div 
-                          key={rowIndex} 
-                          className={`slot-symbol ${winLines.some(w => 
+                        <div
+                          key={rowIndex}
+                          className={`slot-symbol ${winLines.some(w =>
                             w.positions.some(([r, c]) => r === reelIndex && c === rowIndex)
                           ) ? 'winning' : ''}`}
                         >
@@ -734,7 +720,7 @@ const SlotMachine: React.FC = () => {
             <div className="bet-row">
               <label>Paylines:</label>
               <div className="paylines-control">
-                <button 
+                <button
                   className="payline-btn"
                   onClick={() => setActivePaylines(p => Math.max(1, p - 1))}
                   disabled={isSpinning}
@@ -742,7 +728,7 @@ const SlotMachine: React.FC = () => {
                   −
                 </button>
                 <span className="payline-count">{activePaylines}</span>
-                <button 
+                <button
                   className="payline-btn"
                   onClick={() => setActivePaylines(p => Math.min(9, p + 1))}
                   disabled={isSpinning}
@@ -778,7 +764,7 @@ const SlotMachine: React.FC = () => {
             >
               {isSpinning ? 'SPINNING...' : freeSpinsRemaining > 0 ? `FREE SPIN (${freeSpinsRemaining})` : 'SPIN'}
             </button>
-            
+
             <div className="secondary-actions">
               <div className="auto-spin-group">
                 <button
@@ -909,7 +895,7 @@ const SlotMachine: React.FC = () => {
               <div className="stat-item">
                 <span className="stat-label">Win Rate:</span>
                 <span className="stat-value">
-                  {gameStats.totalSpins > 0 
+                  {gameStats.totalSpins > 0
                     ? ((gameStats.totalWins / gameStats.totalSpins) * 100).toFixed(1)
                     : 0}%
                 </span>
